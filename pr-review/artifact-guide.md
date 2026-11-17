@@ -1,0 +1,201 @@
+# Review artifact guide (markdown = source of truth)
+
+Every harness must produce this markdown file. Cursor `.canvas.tsx` is optional and never required for publishing.
+
+## File location
+
+```text
+$REVIEW_DIR/${JIRA_KEY}-PR-Review.md
+```
+
+`REVIEW_DIR` is resolved in pr-review Step 1 (override → Cursor canvases → sibling `pr-reviews` beside `nutanix-era-airavata` → sibling beside repo → `./pr-reviews`).
+
+## Full file skeleton
+
+Copy this skeleton. Keep prior iterations when updating.
+
+```markdown
+<!-- PR_META
+owner: OWNER
+repo: REPO
+pull: PULL_NUMBER
+jira: JIRA_KEY
+jira_url: https://...
+pr_url: https://github.com/OWNER/REPO/pull/PULL_NUMBER
+git_root: /absolute/path/to/repo
+review_dir: /absolute/path/to/pr-reviews
+-->
+
+# JIRA_KEY PR Review
+
+- **PR:** [title](pr_url)
+- **Repo:** OWNER/REPO#PULL_NUMBER
+- **JIRA:** [JIRA_KEY](jira_url) (or UNKNOWN)
+- **Review dir:** review_dir
+- **Date:** YYYY-MM-DD
+
+## Introduction
+
+Two to five sentences: what this PR aims to fix or add.
+
+## Stack (optional)
+
+- #123 → #456 → #PULL_NUMBER (bottom to top)
+
+## Iteration 1
+
+<!-- iteration:1 locked:false -->
+
+### Blocking
+
+#### Comment: iter1-blocking-short-slug
+
+<!--
+id: iter1-blocking-short-slug
+iteration: 1
+bucket: Blocking
+file: path/to/file.go
+startLine: 10
+endLine: 18
+side: RIGHT
+anchor: line
+published: false
+-->
+
+- [ ] Publish
+
+**File:** `path/to/file.go`
+
+**Lines:** 10-18
+
+**Issue:** Short title
+
+**Description:** What is wrong.
+
+**Suggestion:** What to change.
+
+<details>
+<summary>Explanation for the reviewer</summary>
+
+In-depth reasoning for the human reviewer (not pasted to GitHub).
+
+</details>
+
+**GitHub comment:**
+
+~~~markdown
+**[Blocking]**
+
+Short observation with `code` in backticks.
+
+Why it matters, in plain sentences.
+
+What you want changed.
+~~~
+
+The GitHub fence must follow [comment-voice.md](comment-voice.md). Do not use bold Issue/Description/Suggestion headings in that fence.
+
+### Non-Blocking
+
+(same comment shape; bucket Non-Blocking)
+
+### Questions
+
+#### Comment: iter1-question-short-slug
+
+<!--
+id: iter1-question-short-slug
+iteration: 1
+bucket: Question
+file: path/to/file.go
+startLine: 5
+endLine: 5
+side: RIGHT
+anchor: line
+published: false
+-->
+
+- [ ] Publish
+
+**File:** `path/to/file.go`
+
+**Lines:** 5
+
+**Question:** Clear question for the author.
+
+<details>
+<summary>Explanation for the reviewer</summary>
+
+Why we are asking.
+
+</details>
+
+**GitHub comment:**
+
+~~~markdown
+**[Question]**
+
+Clear question for the author.
+~~~
+
+### Nit
+
+(same as Blocking shape; bucket Nit)
+```
+
+## Field rules
+
+| Field | Rule |
+|-------|------|
+| `id` | `iter{N}-{bucket}-{short-slug}` using bucket token `blocking` / `non-blocking` / `nit` / `question` |
+| `file` | Repo-relative path, or `null` for general PR thread |
+| `anchor` | `line` \| `file` \| `general` \| `ask` |
+| `side` | Usually `RIGHT` |
+| Checkbox | `- [ ] Publish` until user selects; user changes to `- [x] Publish` to select |
+| GitHub comment | Exact text publish-pr-review will post; fenced with `~~~markdown` |
+
+General PR-thread comment: set `file: null`, `startLine: null`, `endLine: null`, `anchor: general`.
+
+## Section order inside each iteration
+
+1. Blocking  
+2. Non-Blocking  
+3. Questions  
+4. Nit  
+
+Omit a section if it has zero comments.
+
+## Locked iterations (after publish-pr-review)
+
+When Iteration N is published/frozen, rewrite its header to:
+
+```markdown
+## Iteration N
+
+<!-- iteration:N locked:true -->
+```
+
+For each comment in that iteration:
+
+- If posted: `- [x] Published` and `published: true` in the HTML metadata comment  
+- If not posted: `- [ ] Locked (not published)` and leave `published: false`  
+- Do not allow further checkbox edits on locked iterations (publish skill must refuse)
+
+## Optional Cursor canvas
+
+If (and only if) writing `.canvas.tsx`:
+
+- Mirror the same findings and ids  
+- Checkboxes must reflect the same selected/published/locked semantics  
+- Failure to write canvas is OK if markdown exists  
+
+Publish always reads **markdown first**.
+
+
+## Iteration 2+ delta block
+
+After `## Iteration N`, before findings, include the delta table from [re-review.md](re-review.md).
+
+## Keep reviews out of git (recommended)
+
+Prefer `REVIEW_DIR` **outside** the repo worktree (sibling `pr-reviews/`). If it must live inside a repo, add `pr-reviews/` to `.gitignore` or warn the user not to commit review markdown.

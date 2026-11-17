@@ -1,0 +1,24 @@
+# create-skill
+
+## What it does
+Guides an AI through authoring a new Agent Skill (`<name>/SKILL.md` with YAML frontmatter), choosing the right directory, writing a good description, using a cheap-model-friendly skeleton (steps, hard rules, tables, checklists), and validating the result with a Python snippet.
+
+## When to invoke
+- You want to turn a repeated workflow into a reusable skill.
+- You want to know the SKILL.md structure / where skills live in Cursor vs VS Code.
+
+## Auto-invocation cases
+Auto-invoked (no `disable-model-invocation`). Triggers from the description: "create a skill", "author a new skill", "SKILL.md structure", "make this a skill", "turn this workflow into a skill".
+
+## How to invoke
+- `/create-skill a skill that drafts release notes from git log`
+- `Make this workflow a skill and save it in ~/.agents/skills`
+
+## Inputs / outputs
+- Input: purpose, location (default `~/.agents/skills/`), manual vs auto invocation, optional verbatim text.
+- Output: `<root>/<name>/SKILL.md` (+ optional README.md/reference files), validator result, short report.
+
+## Limitations
+- VS Code skill discovery paths listed (`.github/skills`, `~/.copilot/skills`, etc.) may change; verify in current docs if a skill does not appear.
+- Never writes to `~/.cursor/skills-cursor/`.
+- Does not commit or publish the skill.

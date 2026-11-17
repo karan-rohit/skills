@@ -1,0 +1,53 @@
+# Special review surfaces
+
+When the PR touches these areas, run the extra checks. If none apply, skip this file.
+
+## Public / external API
+
+Signals: exported Go symbols used outside the package, Java `public` API modules, REST/gRPC handlers, OpenAPI/Swagger, protos.
+
+Check:
+
+1. Backward compatibility — removed/renamed fields, changed defaults, tighter validation.  
+2. Error codes / HTTP status / gRPC status stability.  
+3. AuthZ annotations present and consistent with sibling endpoints.  
+4. Docs / OpenAPI / proto comments updated.  
+5. Versioning or changelog note in PR description when breaking.
+
+## Protobuf / gRPC
+
+1. Field numbers not reused; reserved fields respected.  
+2. New fields are optional/compatible; no renumbering.  
+3. Generated code committed if the repo requires it (or CI generates it — match repo practice).  
+4. Wire compatibility called out in PR body.
+
+## OpenAPI / Swagger / API specs
+
+1. Spec matches implementation (paths, methods, schemas).  
+2. Required vs optional fields accurate.  
+3. Examples not leaking secrets.
+
+## DB migrations / schema
+
+1. Forward-only safe migration? Locking / long table rewrites on large tables?  
+2. Rollback story stated, or expand/contract pattern.  
+3. App code compatible with both old and new schema during roll-out.  
+4. Seed/data backfill called out in Test Summary.
+
+## Feature flags / kill switches
+
+1. Default safe (off for risky behavior)?  
+2. Flag removed or cleaned up plan?  
+3. Tests for both flag on and off when behavior diverges.  
+4. PR description names the flag.
+
+## Config / Helm / env
+
+1. New keys documented; defaults safe.  
+2. Templates do not render `null` for required mounts.  
+3. PR description matches actual config changes (false-claim check).
+
+## Auth / audit / IAM
+
+1. Parity with existing RBAC behavior unless intentional change is documented.  
+2. Audit messages accurate for async vs sync operations.
