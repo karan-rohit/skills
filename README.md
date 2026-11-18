@@ -2,9 +2,13 @@
 
 Portable, cheap-LLM-optimized Agent Skills for Rohit Karan.
 
-These skills live in `~/.agents/skills/` and this repo. They are written so weaker models and non-Cursor harnesses (VS Code + other agents) can follow strict steps and still produce high-quality outcomes.
+**Canonical location:** `~/skills` (this git repo). Harness paths such as `~/.agents/skills` and `~/.cursor/skills` should be **symlinks** to this folder so every tool sees the same skills.
+
+They are written so weaker models and non-Cursor harnesses (VS Code + other agents) can follow strict steps and still produce high-quality outcomes.
 
 **Cursor-only skills were removed** (Automations, Canvas, origin/share/new-repo, hooks, CLI statusline/config, onboard/goal/loop, Cursor SDK scaffolding, `/shell`, `/visualize`, etc.). What remains works with plain `git` / `gh` / editor files / local CLIs.
+
+Do **not** put personal skills in `~/.cursor/skills-cursor/` — that path is reserved for Cursor built-ins and may be overwritten by sync.
 
 ## Design goals
 
@@ -16,17 +20,51 @@ These skills live in `~/.agents/skills/` and this repo. They are written so weak
 
 ## Install
 
+Clone once, then point each harness skills directory at this repo with a symlink:
+
 ```bash
 gh repo clone karan-rohit/skills ~/skills
-DEST="$HOME/.agents/skills"
-mkdir -p "$DEST"
-for d in "$HOME/skills"/*/; do
-  name=$(basename "$d")
-  if [ -f "$d/SKILL.md" ]; then rsync -a --delete "$d" "$DEST/$name"; fi
-done
+
+# Agents (default personal skills path for many tools)
+mkdir -p ~/.agents
+ln -sfn ~/skills ~/.agents/skills
+
+# Cursor personal skills
+mkdir -p ~/.cursor
+ln -sfn ~/skills ~/.cursor/skills
 ```
 
-Point your agent at `~/.agents/skills` if the product requires an explicit skills path.
+`ln -sfn` replaces an existing symlink safely. If `DEST` is a real directory (not a symlink), move or remove it first, then run `ln -sfn`.
+
+### Link this folder to another skills path later
+
+Whenever another tool or machine expects skills under a different directory, symlink that path to `~/skills` instead of copying files:
+
+```bash
+# Generic pattern
+CANONICAL="$HOME/skills"          # this repo
+DEST="$HOME/.some-tool/skills"    # path the other harness reads
+
+mkdir -p "$(dirname "$DEST")"
+
+# If DEST already exists as a real directory, back it up first:
+# mv "$DEST" "${DEST}.bak.$(date +%Y%m%d-%H%M%S)"
+
+ln -sfn "$CANONICAL" "$DEST"
+ls -la "$DEST"   # should show DEST -> .../skills
+```
+
+Examples:
+
+```bash
+# VS Code Copilot personal skills
+ln -sfn ~/skills ~/.copilot/skills
+
+# Another clone / alternate home layout
+ln -sfn /home/rohit.karan/skills /path/to/other/skills
+```
+
+Edit and add skills only under `~/skills`. All symlinked harness paths pick up the same content. Keep project-local skills (e.g. `<repo>/.cursor/skills/`) separate when you want repo-shared team skills.
 
 ## How invocation works
 
