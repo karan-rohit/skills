@@ -14,9 +14,9 @@ You say "update the JIRA", "comment on ERA-123", "move it to Code Review", or th
 - Reads the issue first and never drops other people's text.
 - Drafts updates from templates in JIRA wiki markup.
 - Shows the exact content and command for every write, numbered, and waits for approval.
-- Uses the Atlassian MCP if it works; otherwise the REST client
-  `~/agents/era-airavata-coding-agent/scripts/jira.sh` with `JIRA_PERSONAL_TOKEN` from
-  `~/.bashrc`. Write commands require an explicit `--approved` flag.
+- Default transport: `~/agents/era-airavata-coding-agent/scripts/jira.sh` with
+  `JIRA_PERSONAL_TOKEN` from `~/.bashrc` (loaded automatically). Atlassian MCP only if already
+  usable — never stalls on MCP auth. Write commands require an explicit `--approved` flag.
 - Closes superseded tickets as Won't Do with a reason. Never deletes tickets.
 
 ## Smart Checklist

@@ -4,8 +4,9 @@ description: >-
   Keeps an ERA JIRA ticket or epic readable and current: reads issues, drafts description,
   Smart Checklist and comment updates in JIRA wiki markup, transitions status, links and creates
   related tickets, and closes superseded tickets as Won't Do. Every write is previewed and
-  approved first. Uses the Atlassian MCP when it works, otherwise the JIRA REST API with
-  JIRA_PERSONAL_TOKEN. Use when asked to update, comment on, transition or clean up a JIRA ticket.
+  approved first. Default transport is jira.sh with JIRA_PERSONAL_TOKEN from ~/.bashrc; Atlassian
+  MCP only if already usable (never stall on mcp_auth). Use when asked to update, comment on,
+  transition or clean up a JIRA ticket.
 disable-model-invocation: true
 ---
 
@@ -21,12 +22,14 @@ J=~/agents/era-airavata-coding-agent/scripts/jira.sh
 
 ## Step 1: Pick the transport (once per session)
 
-1. If an Atlassian/JIRA MCP tool is available (names like `jira_get_issue`, `getJiraIssue`), try
-   one read with it.
-2. If it is missing, asks for auth, errors or returns 401/403: use `$J` for everything. Do not
-   retry the MCP.
-3. `$J` needs `JIRA_PERSONAL_TOKEN`. It loads `~/.bashrc` itself if needed. On 401/403:
-   `source ~/.bashrc` and retry once, then ask the human to refresh the token.
+Default: use `$J` for everything. It loads `JIRA_PERSONAL_TOKEN` from `~/.bashrc` when needed.
+
+1. If Atlassian/JIRA MCP is **already authenticated** and works, you may use it for one read.
+2. If MCP is missing, `needsAuth`, errors, or returns 401/403: use `$J` immediately. Do **not**
+   call `mcp_auth` unless the human explicitly asks. Do not retry the MCP.
+3. On `$J` 401/403: `source ~/.bashrc` and retry once, then ask the human to refresh
+   `JIRA_PERSONAL_TOKEN`. Never use Glean as a substitute for live ticket content.
+4. Full rules: `~/agents/era-airavata-coding-agent/standards/credentials.md`.
 
 Write commands in `$J` refuse to run without a trailing `--approved` argument. Add it only after
 the human approved the preview.

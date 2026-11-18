@@ -82,7 +82,7 @@ Prefer explicit invocation for high-impact skills (`split-to-prs`, `autopilot`, 
 | [`agent-metadata`](./agent-metadata/) | Manual only | Append-only audit trail and resume state for agent work on a JIRA ticket/epic in `~/agents-metadata/<KEY>/`: init, log, derive state, audit links. |
 | [`era-airavata-coding-agent`](./era-airavata-coding-agent/) | May auto-load from description triggers | Pointer to the canonical agent in `~/agents/era-airavata-coding-agent/AGENT.md` (plan, code, self-review, SMSP test, PRs, JIRA hygiene for ERA tickets/epics). |
 | [`era-pr-description`](./era-pr-description/) | Manual only | Drafts ERA PR titles/bodies in the house format (Jira link, What/Why/How, stack/cross-repo, Test Summary with commands and redacted logs). |
-| [`jira-hygiene`](./jira-hygiene/) | Manual only | Reads and updates ERA JIRA tickets (description, Smart Checklist, comments, transitions, links, Won't Do closes) with preview-and-approve; MCP first, REST fallback. |
+| [`jira-hygiene`](./jira-hygiene/) | Manual only | Reads and updates ERA JIRA tickets (description, Smart Checklist, comments, transitions, links, Won't Do closes) with preview-and-approve; default `jira.sh` + `JIRA_PERSONAL_TOKEN` from `~/.bashrc` (MCP only if already usable). |
 | [`smsp-deploy-test`](./smsp-deploy-test/) | Manual only | Builds primus/db_lcm/ndb-service images, deploys to the SMSP dev cluster non-interactively, calls the change from outside the cluster, collects redacted logs. |
 | [`autopilot`](./autopilot/) | May auto-load from description triggers | Keep a GitHub PR merge-ready by resolving merge conflicts, triaging review comments, and fixing failing CI in a strict priority loop. Use wh… |
 | [`create-rule`](./create-rule/) | May auto-load from description triggers | Creates persistent AI guidance rule files: Cursor rules in .cursor/rules/*.mdc (always-apply, glob-scoped, agent-requested, or manual), plus… |
@@ -108,6 +108,9 @@ helper scripts in `~/agents/era-airavata-coding-agent/scripts/`.
 - Autopilot / PR skills: never merge for the user; escalate security/auth/billing; human-readable reviewer replies with code fences + `` `inline` `` identifiers.
 - Split PRs: small manageable diffs; stack only when absolutely necessary (GitHub stacked PRs).
 - Prefer verification before push; no drive-by refactors.
+- **JIRA:** live ticket reads/writes use `~/agents/era-airavata-coding-agent/scripts/jira.sh` with
+  `JIRA_PERSONAL_TOKEN` from `~/.bashrc`. Do not stall on Atlassian MCP auth; do not use Glean for a
+  specific JIRA key/URL. Details: `~/agents/era-airavata-coding-agent/standards/credentials.md`.
 
 ## Layout of each skill
 

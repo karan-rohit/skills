@@ -8,6 +8,10 @@ You ask "what do our docs say about X", or you need internal process or policy c
 
 **Important:** Glean has no access to source code or Sourcegraph. Use code search for code.
 
+**Not for live JIRA tickets.** For a JIRA key or `jira.nutanix.com` browse URL, use
+`~/agents/era-airavata-coding-agent/scripts/jira.sh` with `JIRA_PERSONAL_TOKEN` from `~/.bashrc`
+(see `~/agents/era-airavata-coding-agent/standards/credentials.md`).
+
 ## How it runs
 
 ```bash

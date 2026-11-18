@@ -279,15 +279,15 @@ Open [checklist.md](checklist.md). For **each** numbered item, mark Pass / Fail 
    - Path must contain the same `JIRA_KEY` (example pattern: `/browse/ERA-123` or issue URL that includes `ERA-123`).  
    - Host should look like a Jira host (contains `jira` / `atlassian` / your org’s known Jira host). If host is odd → **Question** or Non-Blocking “confirm JIRA link”.  
    - Number-only or `ERA-123` without URL → **Blocking** (missing link).  
-3. Validate JIRA if possible:
+3. Validate JIRA if possible (live ticket, not Glean):
 
 ```bash
-# Prefer Atlassian/Jira CLI or API if configured. Example with curl if JIRA_BASE + token exist:
-# curl -s -u "$JIRA_USER:$JIRA_TOKEN" "$JIRA_BASE/rest/api/2/issue/${JIRA_KEY}"
+J=~/agents/era-airavata-coding-agent/scripts/jira.sh
+$J get "${JIRA_KEY}"    # loads JIRA_PERSONAL_TOKEN from ~/.bashrc if needed
 ```
 
-If you cannot validate → finding: could not validate JIRA (Non-Blocking unless number/link missing → Blocking).  
-If Jira tools/MCP exist in the harness, you may use them; they are optional.
+If Atlassian MCP is `needsAuth`, do not call `mcp_auth` — use `$J` immediately.  
+If you cannot validate → finding: could not validate JIRA (Non-Blocking unless number/link missing → Blocking).
 
 4. JIRA text matches the PR’s actual problem  
 5. Objective summarized  

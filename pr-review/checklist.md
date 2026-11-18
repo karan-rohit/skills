@@ -6,7 +6,7 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 
 1. JIRA ticket **number** present in title or body.
 2. JIRA **browse link** present in body (not number-only).
-3. JIRA ticket exists and is reachable (`jira_get_issue`).
+3. JIRA ticket exists and is reachable (`~/agents/era-airavata-coding-agent/scripts/jira.sh get $JIRA_KEY`).
 4. JIRA summary/description matches the problem this PR solves.
 5. Body clearly states the **objective** of the PR.
 6. Body summarizes the **code changes** accurately.

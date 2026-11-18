@@ -1,6 +1,10 @@
 ---
 name: glean-search
-description: Query internal company documents through a local glean-chat command wrapper for Glean Enterprise Search. Use when the user asks for information that likely lives in company docs, wikis, tickets, or internal knowledge bases. If requests start returning 401 responses, ask the user to refresh/update the session cookie before retrying.
+description: >-
+  Query internal company documents through a local glean-chat command wrapper for Glean
+  Enterprise Search. Use for docs, wikis, runbooks, RFCs, and internal knowledge. Do NOT use
+  for a specific JIRA key or jira.nutanix.com URL — use jira.sh / JIRA_PERSONAL_TOKEN instead.
+  If requests start returning 401 responses, ask the user to refresh the session cookie.
 ---
 
 # Glean Search Skill
@@ -16,6 +20,17 @@ Use this skill when the user asks about:
 - Internal docs, runbooks, RFCs, policies, product decisions, or team processes
 - "What does our company/documentation say about X?"
 - Questions where web search is insufficient and internal context is required
+
+## When NOT To Use
+
+- A specific JIRA issue key (e.g. `ERA-68691`) or `https://jira.nutanix.com/browse/...` URL.
+  Use live JIRA instead:
+  ```bash
+  ~/agents/era-airavata-coding-agent/scripts/jira.sh get ERA-68691
+  ```
+  That script loads `JIRA_PERSONAL_TOKEN` from `~/.bashrc`. See
+  `~/agents/era-airavata-coding-agent/standards/credentials.md`.
+- Source code / Sourcegraph (Glean has no source access).
 
 ## Prerequisites
 

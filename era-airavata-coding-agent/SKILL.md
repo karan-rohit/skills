@@ -14,3 +14,13 @@ This skill is only a pointer so harnesses that discover skills (not agents) can 
 
 Read `/home/rohit.karan/agents/era-airavata-coding-agent/AGENT.md` completely and follow it. It is
 the single source of truth. Do not act on this stub alone.
+
+Before any JIRA read (intake/resume), load credentials per
+`/home/rohit.karan/agents/era-airavata-coding-agent/standards/credentials.md`:
+
+```bash
+source /home/rohit.karan/agents/era-airavata-coding-agent/scripts/require-env.sh JIRA_PERSONAL_TOKEN
+/home/rohit.karan/agents/era-airavata-coding-agent/scripts/jira.sh get "$KEY"
+```
+
+Do not stall on Atlassian MCP `needsAuth`; do not use Glean for live ticket content.
