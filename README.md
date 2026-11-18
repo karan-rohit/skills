@@ -79,17 +79,28 @@ Prefer explicit invocation for high-impact skills (`split-to-prs`, `autopilot`, 
 
 | Skill | Auto-invoke | Summary |
 |-------|-------------|---------|
+| [`agent-metadata`](./agent-metadata/) | Manual only | Append-only audit trail and resume state for agent work on a JIRA ticket/epic in `~/agents-metadata/<KEY>/`: init, log, derive state, audit links. |
+| [`era-airavata-coding-agent`](./era-airavata-coding-agent/) | May auto-load from description triggers | Pointer to the canonical agent in `~/agents/era-airavata-coding-agent/AGENT.md` (plan, code, self-review, SMSP test, PRs, JIRA hygiene for ERA tickets/epics). |
+| [`era-pr-description`](./era-pr-description/) | Manual only | Drafts ERA PR titles/bodies in the house format (Jira link, What/Why/How, stack/cross-repo, Test Summary with commands and redacted logs). |
+| [`jira-hygiene`](./jira-hygiene/) | Manual only | Reads and updates ERA JIRA tickets (description, Smart Checklist, comments, transitions, links, Won't Do closes) with preview-and-approve; MCP first, REST fallback. |
+| [`smsp-deploy-test`](./smsp-deploy-test/) | Manual only | Builds primus/db_lcm/ndb-service images, deploys to the SMSP dev cluster non-interactively, calls the change from outside the cluster, collects redacted logs. |
 | [`autopilot`](./autopilot/) | May auto-load from description triggers | Keep a GitHub PR merge-ready by resolving merge conflicts, triaging review comments, and fixing failing CI in a strict priority loop. Use wh… |
 | [`create-rule`](./create-rule/) | May auto-load from description triggers | Creates persistent AI guidance rule files: Cursor rules in .cursor/rules/*.mdc (always-apply, glob-scoped, agent-requested, or manual), plus… |
 | [`create-skill`](./create-skill/) | May auto-load from description triggers | Creates Agent Skills (a directory with SKILL.md + YAML frontmatter) for Cursor, VS Code Copilot, or any harness that reads ~/.agents/skills.… |
 | [`glean-search`](./glean-search/) | May auto-load from description triggers | Query internal company documents through a local glean-chat command wrapper for Glean Enterprise Search. Use when the user asks for informat… |
-| [`pr-review`](./pr-review/) | Manual only | Structured GitHub PR review that validates JIRA linkage, PR description accuracy, code quality, tests, docs, and stacked-PR context, then wr… |
+| [`pr-review`](./pr-review/) | Manual only | Structured GitHub PR review that validates JIRA linkage, PR description accuracy, code quality, tests, docs, and stacked-PR context, then wr… Also a local-branch mode for self-review before a PR exists. |
 | [`publish-pr-review`](./publish-pr-review/) | Manual only | Publishes checked PR review comments from a pr-review markdown artifact onto a GitHub pull request using the gh CLI / GitHub REST API only. … |
 | [`review`](./review/) | Manual only | Choose Bugbot or Security Review for local code changes. Use when the user says /review, review my changes, or asks which review to run. Doe… |
 | [`review-bugbot`](./review-bugbot/) | May auto-load from description triggers | Review local code changes for bugs using the Bugbot subagent when available, otherwise an in-place structured bug review. Use when the user … |
 | [`review-security`](./review-security/) | May auto-load from description triggers | Review local code changes for security issues using the Security Review subagent when available, otherwise an in-place structured security r… |
 | [`split-to-prs`](./split-to-prs/) | Manual only | Split current work (dirty tree, branch, chat changes, or oversized PR) into small reviewable GitHub PRs. Prefer independent PRs off the defa… |
 | [`update-cursor-settings`](./update-cursor-settings/) | May auto-load from description triggers | Safely edits editor user settings.json for Cursor or VS Code (Linux, macOS, Windows paths included), preserving comments and existing keys. … |
+
+## Agents
+
+Agents that orchestrate these skills live in `~/agents` (catalog: `~/agents/README.md`). The ERA
+skills above (`agent-metadata`, `jira-hygiene`, `smsp-deploy-test`, `era-pr-description`) call
+helper scripts in `~/agents/era-airavata-coding-agent/scripts/`.
 
 ## Working conventions encoded in skills
 

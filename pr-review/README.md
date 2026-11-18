@@ -8,6 +8,14 @@ You say "review this PR", `/pr-review`, or paste a GitHub PR URL. It is explicit
 
 GitHub PRs only. For a Gerrit change it says so and stops (offering offline notes at most).
 
+## Local-branch mode
+
+Set `LOCAL_MODE=1` with `GIT_ROOT`, `BASE_REF`, `HEAD_REF` and `JIRA_KEY` to self-review a branch
+before a PR exists. It reads the diff with `git` (no `gh`), runs the same checklist and bug and
+security passes, writes the same artifact to the caller's `REVIEW_DIR`, and never publishes. The
+`era-airavata-coding-agent` runs it in a loop until no Blocking findings remain. Pass
+`PR_BODY_FILE` to also check a draft PR description.
+
 ## What it checks
 
 - JIRA linkage and whether the PR description matches the diff.

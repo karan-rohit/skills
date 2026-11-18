@@ -5,8 +5,9 @@ description: >-
   code quality, tests, docs, and stacked-PR context, then writes an iteration review
   artifact (markdown, optional Cursor canvas) with Blocking/Non-Blocking/Nit/Question
   findings and GitHub-pasteable comments. Use when the user asks to review a PR,
-  /pr-review, or review a pull request. GitHub PRs only (not Gerrit). Works in any harness (Cursor or not). Companion:
-  publish-pr-review.
+  /pr-review, or review a pull request. GitHub PRs only (not Gerrit). Also has a local-branch
+  mode that self-reviews a branch before any PR exists (no GitHub reads or posts). Works in any
+  harness (Cursor or not). Companion: publish-pr-review.
 disable-model-invocation: true
 ---
 
@@ -47,6 +48,41 @@ PULL_NUMBER=$(echo "$PR_URL" | sed -E 's|.*/pull/([0-9]+).*|\1|')
 ```
 
 If `PR_URL` / `OWNER`+`REPO`+`PULL_NUMBER` is missing → ask the user. Do not guess.
+(Exception: local-branch mode, next section, needs no PR.)
+
+---
+
+## Local-branch mode (self-review before a PR exists)
+
+Use when the caller (for example `era-airavata-coding-agent` phase 50) sets `LOCAL_MODE=1`. Same
+review bar, same artifact format, but the input is a local diff and nothing touches GitHub.
+
+```text
+LOCAL_MODE=1
+GIT_ROOT=               # local clone or worktree (required)
+BASE_REF=origin/master  # or the lower stacked branch
+HEAD_REF=               # branch under review
+JIRA_KEY=               # required
+REVIEW_DIR=             # given by the caller (e.g. ~/agents-metadata/<KEY>/self-review); else Step 1 rules
+PR_BODY_FILE=           # optional draft PR body; enables the description checks
+```
+
+Overrides, step by step (everything not listed runs as normal):
+
+| Step | In local mode |
+|------|---------------|
+| 0 / 0b | Skip PR URL parsing and the draft/WIP gate. |
+| 0c | Skip checkout; review `GIT_ROOT` as is (`git -C $GIT_ROOT switch $HEAD_REF` only if the tree is clean). |
+| 1 | Use the caller's `REVIEW_DIR` (mkdir -p). `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md`. |
+| 3 | Replace all `gh` calls with: `git -C $GIT_ROOT diff $BASE_REF...$HEAD_REF > /tmp/pr.diff`, `git -C $GIT_ROOT diff --stat $BASE_REF...$HEAD_REF > /tmp/pr-files.txt`, `git -C $GIT_ROOT log --format='%h %s' $BASE_REF..$HEAD_REF > /tmp/pr-commits.txt`. Title = first commit subject; body = `PR_BODY_FILE` content if given. No comments to load. Stack = the caller's statement, if any. |
+| 5 | Iterations work the same (append `## Iteration N`); the delta table compares with the previous local iteration. |
+| 6.1 | If `PR_BODY_FILE` is empty, mark items 1-10 `N/A (no PR body yet)`; still check commit messages carry `JIRA_KEY`. Otherwise run them against the draft body. |
+| 6.4 | Size: `git -C $GIT_ROOT diff --shortstat $BASE_REF...$HEAD_REF`. |
+| 7 | Header: write `PR: local branch $HEAD_REF (no PR yet)` and `Repo: <repo name> (local)`. Mark every comment `published: false`; GitHub fences are still written (they become self-fix notes). No canvas. |
+| 7b | Skip the overall reviewer note. |
+| 8 | Print `REVIEW_MD`, counts per bucket, Blocking titles, and next action: "Fix Blocking findings (and chosen Non-Blocking), then re-run local mode." Never suggest publish-pr-review in local mode. |
+
+Hard rule: in local mode never call `gh`, never post, never run publish-pr-review.
 
 ---
 
@@ -413,7 +449,7 @@ More shapes: [comment-template.md](comment-template.md), [examples.md](examples.
 6. If line vs general comment is unclear → set `anchor: ask` in metadata and ask the user before publish.  
 7. If `REVIEW_DIR` resolution fails, create `pr-reviews` beside `nutanix-era-airavata` when found, else beside `GIT_ROOT`, else under `pwd` (Step 1).  
 8. Markdown artifact is mandatory. Cursor canvas is optional.
-9. GitHub only — do not publish to Gerrit via these skills.
+9. GitHub only — do not publish to Gerrit via these skills. Local-branch mode never publishes anywhere.
 10. Run anti-noise filters before finalizing findings.
 11. On Iteration 2+, finish the re-review delta table before new comment blocks.
 12. GitHub fences follow [comment-voice.md](comment-voice.md): human prose, few parentheses, backticks/fences for code.

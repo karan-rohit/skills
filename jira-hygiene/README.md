@@ -1,0 +1,29 @@
+# jira-hygiene
+
+Keeps JIRA tickets and epics readable for anyone: description reflects the problem and the
+approach, the Smart Checklist is the definition of done, and comments record what happened and
+why.
+
+## Use it when
+
+You say "update the JIRA", "comment on ERA-123", "move it to Code Review", or the
+`era-airavata-coding-agent` hits a JIRA checkpoint. Explicit invocation only.
+
+## Behaviour
+
+- Reads the issue first and never drops other people's text.
+- Drafts updates from templates in JIRA wiki markup.
+- Shows the exact content and command for every write, numbered, and waits for approval.
+- Uses the Atlassian MCP if it works; otherwise the REST client
+  `~/agents/era-airavata-coding-agent/scripts/jira.sh` with `JIRA_PERSONAL_TOKEN` from
+  `~/.bashrc`. Write commands require an explicit `--approved` flag.
+- Closes superseded tickets as Won't Do with a reason. Never deletes tickets.
+
+## Smart Checklist
+
+`jira.sh discover <KEY>` looks for an editable checklist text field. If none exists, the skill
+hands the checklist text to you to paste.
+
+## Needs
+
+`JIRA_PERSONAL_TOKEN` (or a working Atlassian MCP), `python3`, `curl`.
