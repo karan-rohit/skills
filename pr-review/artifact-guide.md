@@ -77,7 +77,11 @@ published: false
 <details>
 <summary>Explanation for the reviewer</summary>
 
-In-depth reasoning for the human reviewer (not pasted to GitHub).
+**In-depth explanation:** Technical, crisp detail for the human reviewer (not pasted to GitHub): root cause, failing path, invariants broken, and why the suggested fix is correct.
+
+**Easy to understand explanation:** Same issue in plain language a non-engineer can follow: what breaks, who/what is affected, and what “fixed” looks like, in a short easy-to-follow flow.
+
+**Summary:** Very brief takeaway of the issue. Must apply `~/skills/writing-skill/SKILL.md` (tight, natural, no slogan-y padding).
 
 </details>
 
@@ -126,7 +130,11 @@ published: false
 <details>
 <summary>Explanation for the reviewer</summary>
 
-Why we are asking.
+**In-depth explanation:** Technical, crisp detail on why this question matters (not pasted to GitHub).
+
+**Easy to understand explanation:** Plain-language version a non-engineer can follow.
+
+**Summary:** Very brief takeaway. Must apply `~/skills/writing-skill/SKILL.md`.
 
 </details>
 
