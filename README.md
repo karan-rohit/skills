@@ -2,7 +2,7 @@
 
 Portable, cheap-LLM-optimized Agent Skills for Rohit Karan.
 
-**Canonical location:** `~/skills` (this git repo). Harness paths such as `~/.agents/skills` and `~/.cursor/skills` should be **symlinks** to this folder so every tool sees the same skills.
+**Canonical location:** `~/skills` (this git repo). Harness paths for Cursor, VS Code Copilot, and OpenCode should be **symlinks** to this folder so every tool sees the same skills.
 
 They are written so weaker models and non-Cursor harnesses (VS Code + other agents) can follow strict steps and still produce high-quality outcomes.
 
@@ -21,21 +21,48 @@ Do **not** put personal skills in `~/.cursor/skills-cursor/` — that path is re
 
 ## Install
 
-Clone once, then point each harness skills directory at this repo with a symlink:
+Clone once, then point each harness skills directory at this repo with a symlink.
+Prefer `~/agents/install.sh` (it creates/refreshes all of these safely):
+
+```bash
+gh repo clone karan-rohit/skills ~/skills
+~/agents/install.sh
+~/agents/install.sh --check
+```
+
+Or link by hand:
 
 ```bash
 gh repo clone karan-rohit/skills ~/skills
 
-# Agents (default personal skills path for many tools)
+# Cursor
+mkdir -p ~/.cursor
+ln -sfn ~/skills ~/.cursor/skills
+
+# Generic / multi-harness (also OpenCode + Copilot compatibility)
 mkdir -p ~/.agents
 ln -sfn ~/skills ~/.agents/skills
 
-# Cursor personal skills
-mkdir -p ~/.cursor
-ln -sfn ~/skills ~/.cursor/skills
+# VS Code Copilot
+mkdir -p ~/.copilot
+ln -sfn ~/skills ~/.copilot/skills
+
+# OpenCode native global path
+mkdir -p ~/.config/opencode
+ln -sfn ~/skills ~/.config/opencode/skills
+
+# Claude Code / OpenCode compatibility
+mkdir -p ~/.claude
+ln -sfn ~/skills ~/.claude/skills
 ```
 
 `ln -sfn` replaces an existing symlink safely. If `DEST` is a real directory (not a symlink), move or remove it first, then run `ln -sfn`.
+
+| Harness | Skills path |
+|---------|-------------|
+| Cursor | `~/.cursor/skills` |
+| VS Code Copilot | `~/.copilot/skills` (also `~/.agents/skills`) |
+| OpenCode | `~/.config/opencode/skills` (also `~/.agents/skills`, `~/.claude/skills`) |
 
 ### Link this folder to another skills path later
 
@@ -53,16 +80,6 @@ mkdir -p "$(dirname "$DEST")"
 
 ln -sfn "$CANONICAL" "$DEST"
 ls -la "$DEST"   # should show DEST -> .../skills
-```
-
-Examples:
-
-```bash
-# VS Code Copilot personal skills
-ln -sfn ~/skills ~/.copilot/skills
-
-# Another clone / alternate home layout
-ln -sfn /home/rohit.karan/skills /path/to/other/skills
 ```
 
 Edit and add skills only under `~/skills`. All symlinked harness paths pick up the same content. Keep project-local skills (e.g. `<repo>/.cursor/skills/`) separate when you want repo-shared team skills.

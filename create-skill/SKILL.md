@@ -65,13 +65,14 @@ If you have an ask-question tool, use it; otherwise ask in plain text.
 
 | Harness / intent | SKILL_ROOT |
 |------------------|-----------|
-| **Default for this user: personal, works across tools** | `~/.agents/skills/` |
+| **Default for this user: personal, works across tools** | `~/skills/` (symlinked to `~/.agents/skills`, `~/.cursor/skills`, `~/.copilot/skills`, `~/.config/opencode/skills`, `~/.claude/skills` via `~/agents/install.sh`) |
 | Cursor only, personal | `~/.cursor/skills/` |
 | Cursor only, project (shared with team) | `<repo>/.cursor/skills/` |
 | VS Code Copilot, project | `<repo>/.github/skills/` (also `<repo>/.agents/skills/`, `<repo>/.claude/skills/`) |
 | VS Code Copilot, personal | `~/.copilot/skills/` (also `~/.agents/skills/`, `~/.claude/skills/`) |
+| OpenCode, personal | `~/.config/opencode/skills/` (also `~/.agents/skills/`, `~/.claude/skills/`) |
 
-If a skill is not discovered after creation, re-check the harness docs for the current skills directory list (these locations can change). When in doubt, put it in `~/.agents/skills/` and tell the user.
+If a skill is not discovered after creation, re-check the harness docs for the current skills directory list (these locations can change). When in doubt, put it in `~/skills/` (or `~/.agents/skills/`) and tell the user. Run `~/agents/install.sh --check` if a harness path looks missing.
 
 ## Step 2: Choose name, INVOKE_MODE
 
