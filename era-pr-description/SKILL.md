@@ -10,6 +10,8 @@ disable-model-invocation: true
 
 # ERA PR description
 
+**Must** read and apply `~/skills/writing-skill/SKILL.md` on every peer-facing draft (editing procedure) **before** preview or publish. Format/audience guides below still apply; this skill governs how the prose reads.
+
 Format rules (single source): `~/agents/era-airavata-coding-agent/standards/pr-description.md`.
 Skeleton: `~/agents/era-airavata-coding-agent/templates/pr-body.md`.
 Voice: `~/agents/era-airavata-coding-agent/standards/writing-voice.md`.
@@ -27,6 +29,11 @@ OUT=            # where to write the body, e.g. $M/pr-body-$REPO.md
 ```
 
 ## Steps
+
+0. Read `~/skills/writing-skill/SKILL.md`. After the body is drafted from
+   facts and templates, run its editing procedure on the full title and body before
+   showing the preview.
+
 
 1. **Collect facts** (do not write from memory):
    ```bash
@@ -54,7 +61,9 @@ OUT=            # where to write the body, e.g. $M/pr-body-$REPO.md
 5. **Verify every claim** against the diff and test evidence. Remove anything you cannot point to.
    No tool footers, no AI mentions, no internal references.
 6. Write to `$OUT` and show it in full. Publishing (`gh pr create` / `gh pr edit`) is done by the
-   caller after approval.
+   caller after approval. Caller must load `GITHUB_TOKEN` from `~/.bashrc` (`export
+   GH_TOKEN="$GITHUB_TOKEN"`) per [`../github-auth.md`](../github-auth.md); do not lead with
+   `gh auth login`.
 
 ## Example (shape, from a merged PR)
 

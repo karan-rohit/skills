@@ -67,6 +67,29 @@ If any required input is missing and cannot be discovered, ask the user once, th
 
 Prefer `gh` for PR/CI. Run from the repository root.
 
+### GitHub auth + commit identity (every pass / every commit)
+
+Follow [`../github-auth.md`](../github-auth.md):
+
+```bash
+source ~/.bashrc >/dev/null 2>&1
+export GH_TOKEN="${GH_TOKEN:-$GITHUB_TOKEN}"
+# set/missing only — never print the value
+[ -n "${GH_TOKEN:-}" ] && echo "GITHUB_TOKEN=set" || echo "GITHUB_TOKEN=missing"
+```
+
+`GITHUB_TOKEN` in `~/.bashrc` is the GitHub PAT. Prefer it over `gh auth login`. If missing,
+ask the human to refresh that variable.
+
+For every `git commit`, set (do **not** `git config --global`):
+
+```bash
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-karan-rohit}"
+export GIT_AUTHOR_EMAIL="rohit.karan@nutanix.com"
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-karan-rohit}"
+export GIT_COMMITTER_EMAIL="rohit.karan@nutanix.com"
+```
+
 ### Fresh PR state (run at the start of every pass)
 
 ```bash
@@ -175,6 +198,8 @@ git merge origin/<base-branch>
 5. If resolved:
 
 ```bash
+export GIT_AUTHOR_EMAIL=rohit.karan@nutanix.com GIT_COMMITTER_EMAIL=rohit.karan@nutanix.com
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-karan-rohit}" GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-karan-rohit}"
 git add <resolved-files>
 git commit -m "Merge origin/<base-branch> into <head-branch> to resolve conflicts."
 ```
@@ -247,7 +272,7 @@ Never leave a meaningful, unreplied comment without either a code fix + reply, o
 
 ### Human-readable reviewer replies
 
-Every reply to a reviewer must follow **all** of these rules:
+**Must** read and apply `~/skills/writing-skill/SKILL.md` before drafting or rewriting peer-facing text. Then follow **all** of these rules:
 
 1. Should not include commit numbers.
 2. Should have a nice and continuous flow.

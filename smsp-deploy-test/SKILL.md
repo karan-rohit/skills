@@ -29,7 +29,16 @@ D=~/skills/smsp-deploy-test/scripts
 
 ## Step 1: Test branch worktree (if not already prepared)
 
+GitHub PAT + commit email: [`../github-auth.md`](../github-auth.md).
+
 ```bash
+source ~/.bashrc >/dev/null 2>&1
+export GH_TOKEN="${GH_TOKEN:-$GITHUB_TOKEN}"   # needed for private Go modules / docker builds
+export GIT_AUTHOR_EMAIL="rohit.karan@nutanix.com"
+export GIT_COMMITTER_EMAIL="rohit.karan@nutanix.com"
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-karan-rohit}"
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-karan-rohit}"
+
 cd ~/nutanix-era-airavata
 git show-ref --verify --quiet "refs/heads/<BRANCH>_test" || git branch "<BRANCH>_test" "<BRANCH>"
 [ -d "$SRC" ] || git worktree add "$SRC" "<BRANCH>_test"
@@ -37,6 +46,7 @@ git -C "$SRC" rebase "<BRANCH>"
 ```
 
 Runner code (test-only hook with greppable `TESTRUNNER` log lines) is committed in `$SRC` only.
+Any commit on `_test` must use `rohit.karan@nutanix.com` (never `*.ubvm.nutanix.com`).
 
 ## Step 2: Preflight (read-only)
 
@@ -66,7 +76,7 @@ rollout, and prints the pod names and image ids. Look for `DEPLOY OK`. On failur
 
 | Error step | Likely cause | Do |
 |------------|--------------|----|
-| `build-image` | compile error, missing `GITHUB_TOKEN`, ssh-agent empty | code -> fix; creds -> `source ~/.bashrc` |
+| `build-image` | compile error, missing `GITHUB_TOKEN` (PAT in `~/.bashrc`), ssh-agent empty | code -> fix; creds -> `source ~/.bashrc` and `export GH_TOKEN="$GITHUB_TOKEN"` |
 | `ndbcli-align` | Prism creds or endpoint missing | check `NUTANIX_*` vars |
 | `refresh-image` | cluster/ndbcli issue | rerun once; then ask the human |
 

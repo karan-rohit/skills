@@ -11,6 +11,7 @@ You say "update the JIRA", "comment on ERA-123", "move it to Code Review", or th
 
 ## Behaviour
 
+- **Must** use `writing-skill` on every description and comment draft.
 - Reads the issue first and never drops other people's text.
 - Drafts updates from templates in JIRA wiki markup.
 - Shows the exact content and command for every write, numbered, and waits for approval.

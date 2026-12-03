@@ -18,6 +18,10 @@ Auto-invoked (no `disable-model-invocation`). Triggers from the description: "cr
 - Input: purpose, location (default `~/.agents/skills/`), manual vs auto invocation, optional verbatim text.
 - Output: `<root>/<name>/SKILL.md` (+ optional README.md/reference files), validator result, short report.
 
+## Peer-facing text skills
+
+If the new skill drafts text that peers will read (JIRA, GitHub, design docs), its `SKILL.md` **must** require `writing-skill`.
+
 ## Limitations
 - VS Code skill discovery paths listed (`.github/skills`, `~/.copilot/skills`, etc.) may change; verify in current docs if a skill does not appear.
 - Never writes to `~/.cursor/skills-cursor/`.

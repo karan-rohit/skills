@@ -28,11 +28,15 @@ prefix_of() {
 
 load_from_rc() {
   local f
+  # Prefer full bashrc load (non-interactive shells skip it); never echo token values.
+  # shellcheck disable=SC1090
+  source "${HOME}/.bashrc" >/dev/null 2>&1 || true
   for f in "${HOME}/.bashrc" "${HOME}/.bash_profile" "${HOME}/.zshrc" "${HOME}/.profile"; do
     [ -f "$f" ] || continue
     # shellcheck disable=SC1090
     eval "$(grep -E '^export (GITHUB_TOKEN|GH_TOKEN|GIT_PASSWORD)=' "$f" 2>/dev/null | tail -n 20)" || true
   done
+  # bashrc defines GITHUB_TOKEN (GitHub PAT); gh prefers GH_TOKEN
   if [ -n "${GITHUB_TOKEN:-}" ] && [ -z "${GH_TOKEN:-}" ]; then
     export GH_TOKEN="$GITHUB_TOKEN"
   fi

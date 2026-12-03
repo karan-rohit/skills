@@ -11,6 +11,7 @@ phase. Explicit invocation only.
 
 ## Behaviour
 
+- **Must** use `writing-skill` on the PR title and body before preview.
 - Builds the body from facts: commits, diff, and (when available) the agent's plan, decisions and
   test summary.
 - Checks every claim against the diff and test evidence.

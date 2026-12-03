@@ -18,8 +18,12 @@ Check:
 
 1. Field numbers not reused; reserved fields respected.  
 2. New fields are optional/compatible; no renumbering.  
-3. Generated code committed if the repo requires it (or CI generates it — match repo practice).  
-4. Wire compatibility called out in PR body.
+3. **Generated stubs policy** — run [generated-artifacts.md](generated-artifacts.md) before any
+   "missing `*.pb.go` / `*_pb2.py`" finding:
+   - gitignored + `make protogen` / CI regen → proto-only PR is fine; do not Block.  
+   - tracked stubs in git → PR must update them (or document why CI commits them).  
+   - unclear → **Question**, not Blocking.  
+4. Wire compatibility called out in PR body when breaking.
 
 ## OpenAPI / Swagger / API specs
 

@@ -24,6 +24,8 @@ Each pass re-reads live PR state with `gh`, makes batched fixes, pushes once, re
 
 ## Reviewer replies
 
+**Must** use `writing-skill` for every GitHub reviewer reply.
+
 Human-readable prose, short, with backticks for code. Each comment gets FIX, DEFEND/DISMISS, or ASK.
 
 ## Hard rules

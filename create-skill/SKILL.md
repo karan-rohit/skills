@@ -37,6 +37,7 @@ Follow **Steps 0 -> 8 in order**.
 7. `SKILL.md` stays **under 500 lines**. Put long reference material in sibling files, linked directly from `SKILL.md` (one level deep only).
 8. Use forward-slash paths only (`scripts/run.sh`).
 9. Do not commit unless asked.
+10. If the new skill drafts text that will be **sent or published** for peers to read (JIRA, GitHub comments/PRs, design docs, proposals, reviewer replies), its `SKILL.md` **must** explicitly require loading and applying `~/skills/writing-skill/SKILL.md` before preview/publish. State that requirement with the word **must**.
 
 ## Variables
 
@@ -121,6 +122,7 @@ disable-model-invocation: true
 
 ## Hard rules
 1. <numbered, absolute, testable rules>
+2. If this skill publishes peer-facing prose: must apply ~/skills/writing-skill/SKILL.md
 
 ## Variables
 <fill-in variables the model must set, in a code block>

@@ -72,7 +72,7 @@ published: false
 
 **Description:** What is wrong.
 
-**Suggestion:** What to change.
+*Suggestion:* What to change.
 
 <details>
 <summary>Explanation for the reviewer</summary>
@@ -90,14 +90,14 @@ Short observation with `code` in backticks.
 
 Why it matters, in plain sentences.
 
-What you want changed.
+*Suggestion:* What you want changed.
 ~~~
 
-The GitHub fence must follow [comment-voice.md](comment-voice.md). Do not use bold Issue/Description/Suggestion headings in that fence.
+The GitHub fence must follow [comment-voice.md](comment-voice.md) and **must** apply `~/skills/writing-skill/SKILL.md`. For Blocking / Non-Blocking / Nit, end with an italic `*Suggestion:*` subheading. Do not use bold `Issue` / `Description` / `Suggestion` headings in that fence.
 
 ### Non-Blocking
 
-(same comment shape; bucket Non-Blocking)
+(same comment shape; bucket Non-Blocking; GitHub fence ends with `*Suggestion:* …`)
 
 ### Questions
 
@@ -140,7 +140,7 @@ Clear question for the author.
 
 ### Nit
 
-(same as Blocking shape; bucket Nit)
+(same as Blocking shape; bucket Nit; GitHub fence ends with `*Suggestion:* …`)
 ```
 
 ## Field rules

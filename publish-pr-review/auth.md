@@ -6,11 +6,11 @@ Cheap models: follow this file **top to bottom**. Do not invent credentials. **N
 
 | Name / source | Use for publish? | Notes |
 |---------------|------------------|-------|
-| `GH_TOKEN` / `GITHUB_TOKEN` | **Yes** | GitHub PAT for `gh` and REST (`repo` scope). Prefer these. |
+| `GITHUB_TOKEN` in `~/.bashrc` (also `GH_TOKEN`) | **Yes — preferred** | GitHub PAT. Load via `source ~/.bashrc`; set `GH_TOKEN="$GITHUB_TOKEN"`. See [`../github-auth.md`](../github-auth.md). |
 | `GIT_PASSWORD` | **Maybe** | Often a PAT used for HTTPS git. Use only if it looks like a PAT (`ghp_…` / `github_pat_…`). |
 | `GIT_USERNAME` / git user | No (alone) | Pair with PAT for HTTPS git; not enough for API alone. |
 | SSH keys (`~/.ssh/id_*`, `ssh-agent`) | **No for REST** | Good for `git fetch`/`clone` over `git@github.com`. **Cannot** create PR reviews via API. |
-| `gh auth login` / `~/.config/gh/hosts.yml` | **Yes** | Interactive or prior login. |
+| `gh auth login` / `~/.config/gh/hosts.yml` | Fallback only | Prefer bashrc `GITHUB_TOKEN` first; ask human to refresh that PAT before interactive login. |
 | GitHub MCP (`user-github`, etc.) | **Yes (fallback)** | Use when shell/`gh` cannot reach `api.github.com`. |
 
 ## Step A — Probe (required before first `gh api`)
@@ -47,23 +47,24 @@ USE_MCP=yes
 | `AUTH_OK` | `no` | Publish with `gh api` (main skill steps). |
 | `AUTH_OK` | `no` but later `gh` fails with proxy/DNS | Re-run probe; if `USE_MCP=yes`, switch to MCP fallback. |
 | `AUTH_FAIL` | `yes` | Use **MCP fallback** below. Do not stop the publish. |
-| `AUTH_FAIL` | `yes` and MCP also fails | Stop. Ask user to fix auth (new PAT in `GITHUB_TOKEN` / `gh auth login`). |
+| `AUTH_FAIL` | `yes` and MCP also fails | Stop. Ask user to refresh `GITHUB_TOKEN` in `~/.bashrc`. |
 
 ## Step B — Load secrets without printing them
 
-If probe says tokens are missing, load from the user shell config **without echoing values**:
+If probe says tokens are missing, load from bashrc **without echoing values** (see also [`../github-auth.md`](../github-auth.md)):
 
 ```bash
-# Prefer already-exported env. Only then source export lines from rc files.
+source ~/.bashrc >/dev/null 2>&1
+
+# Prefer already-exported env. Only then eval named export lines (never cat the whole rc into chat).
 if [ -z "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ]; then
   for f in "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.zshrc" "$HOME/.profile"; do
     [ -f "$f" ] || continue
-    # Only GITHUB_TOKEN / GH_TOKEN / GIT_PASSWORD export lines
     eval "$(grep -E '^export (GITHUB_TOKEN|GH_TOKEN|GIT_PASSWORD)=' "$f" | tail -n 20)" || true
   done
 fi
 
-# Prefer GH_TOKEN for gh CLI
+# gh CLI reads GH_TOKEN; bashrc defines GITHUB_TOKEN as the PAT
 if [ -n "${GITHUB_TOKEN:-}" ] && [ -z "${GH_TOKEN:-}" ]; then
   export GH_TOKEN="$GITHUB_TOKEN"
 fi
@@ -126,5 +127,5 @@ probe-github-auth.sh
   └─ AUTH_FAIL
         ├─ load rc tokens / GIT_PASSWORD-as-PAT → re-probe
         ├─ still fail → MCP fallback
-        └─ MCP fail → ask user to refresh PAT / gh auth login
+        └─ MCP fail → ask user to refresh GITHUB_TOKEN in ~/.bashrc
 ```

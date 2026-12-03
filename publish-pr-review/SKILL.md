@@ -54,9 +54,9 @@ bash "${SCRIPT_DIR}/probe-github-auth.sh"
 |--------|-------------------|
 | `PROBE_RESULT=AUTH_OK` and `USE_MCP=no` | Prefer `gh api` (Steps 3–4) |
 | `USE_MCP=yes` (auth fail, proxy 403, DNS fail) | **MCP fallback** ([auth.md](auth.md) Step D) — do not abort |
-| Both `gh` and MCP fail | Stop; ask user to refresh PAT / `gh auth login` |
+| Both `gh` and MCP fail | Stop; ask user to refresh `GITHUB_TOKEN` in `~/.bashrc` |
 
-Load `GITHUB_TOKEN` / `GH_TOKEN` / PAT-like `GIT_PASSWORD` from env or shell rc **without printing secrets**. SSH keys are for git clone/fetch only — they do **not** authorize PR review REST calls.
+Load **`GITHUB_TOKEN` from `~/.bashrc`** (GitHub PAT; also set `GH_TOKEN`) per [auth.md](auth.md) and [`../github-auth.md`](../github-auth.md) **without printing secrets**. Prefer that over `gh auth login`. SSH keys are for git clone/fetch only — they do **not** authorize PR review REST calls.
 
 If the agent shell cannot start (`Failed to resolve Linux sandbox backend`), put commands in a `.sh` file and run `bash /path/to/script.sh`.
 
@@ -242,7 +242,7 @@ Tell the user (chat only — not on GitHub):
 
 ## Hard rules for weak models
 
-0. Preserve the human comment voice from the markdown fence exactly.  
+0. Preserve the human comment voice from the markdown fence exactly. Peer-facing prose **must** already comply with `~/skills/writing-skill/SKILL.md` from **pr-review**; this skill must not rewrite bodies to "improve" style.  
 1. Always run Step 0b / `probe-github-auth.sh` before the first publish call.  
 2. On connection/auth failure, fall back to GitHub MCP per [auth.md](auth.md) — do not give up after one `gh` failure.  
 3. Always build JSON with `jq` + `scripts/build-review-json.sh` when using `gh`.  

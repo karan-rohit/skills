@@ -1,10 +1,10 @@
 # GitHub-pasteable comment format
 
-Read [comment-voice.md](comment-voice.md) first. The published body must sound human.
+Read [comment-voice.md](comment-voice.md) and `~/skills/writing-skill/SKILL.md` first. The published body must sound human.
 
 ## Default template (preferred)
 
-Severity on line 1. Then 1–3 short paragraphs. Optional numbered asks. No extra bold Issue/Description/Suggestion headings unless the note is long and complex.
+Severity on line 1. Then 1–2 short paragraphs of observation/context. End Blocking / Non-Blocking / Nit with an italic `*Suggestion:*` subheading. No bold `Issue` / `Description` / `Suggestion` headings.
 
 ```markdown
 **[Blocking]**
@@ -13,7 +13,7 @@ Severity on line 1. Then 1–3 short paragraphs. Optional numbered asks. No extr
 
 <Why it matters, in plain sentences. No parenthetical asides.>
 
-<What you want changed, or a short numbered list.>
+*Suggestion:* <What you want changed, or a short numbered list.>
 ```
 
 Same pattern for `Non-Blocking` and `Nit`.
@@ -37,13 +37,13 @@ When the ask has several concrete requests, you may use this lighter structure �
 
 <Why it matters.>
 
-Please:
+*Suggestion:* Please:
 1. …
 2. …
 3. …
 ```
 
-Avoid stacking bold `**Issue:**` / `**Description:**` / `**Suggestion:**` in the GitHub body. Those labels are fine in the artifact's reviewer-only fields, not in the paste fence.
+Always use italic `*Suggestion:*` (not bold) for the ask on Blocking / Non-Blocking / Nit. Avoid stacking bold `**Issue:**` / `**Description:**` / `**Suggestion:**` in the GitHub body. Artifact reviewer-only fields may keep `**Issue:**` / `**Description:**`; the suggestion field and GitHub fence both use `*Suggestion:*`.
 
 ## Rules
 

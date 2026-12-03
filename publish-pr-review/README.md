@@ -25,7 +25,7 @@ GitHub only. It will not publish to Gerrit.
 
 ## Rules to know
 
-- Never changes a comment's meaning or voice.
+- Never changes a comment's meaning or voice. Peer prose **must** already follow `writing-skill` from `pr-review`.
 - Never re-posts an id already on the PR.
 - Does not publish to a draft PR unless you explicitly ask.
 - If you are unsure whether a comment is line-level or general, it asks.

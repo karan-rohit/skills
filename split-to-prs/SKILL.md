@@ -13,6 +13,8 @@ disable-model-invocation: true
 
 Turn one pile of work into a few **small, manageable** GitHub pull requests.
 
+**Must** read and apply `~/skills/writing-skill/SKILL.md` before drafting or rewriting peer-facing text. That includes every PR title and body this skill drafts.
+
 This skill is **harness-agnostic**. Use plain shell + `git` + `gh` + files only.
 Do **not** require Cursor MCP, IDE-only tools, or proprietary APIs. If a nicer
 optional tool exists in the current app, use it **in addition** to these steps —
@@ -72,11 +74,13 @@ USER_APPROVED_PLAN=no     # set to yes only after user approves Step 3 plan
 BACKUP_REF=               # filled in Step 4
 ```
 
-Run from `GIT_ROOT`:
+Run from `GIT_ROOT`. Auth + commit identity: [`../github-auth.md`](../github-auth.md).
 
 ```bash
 cd "$GIT_ROOT"
 git rev-parse --show-toplevel
+source ~/.bashrc >/dev/null 2>&1
+export GH_TOKEN="${GH_TOKEN:-$GITHUB_TOKEN}"
 gh auth status
 gh repo view --json nameWithOwner,defaultBranchRef \
   --jq '{repo:.nameWithOwner,default:.defaultBranchRef.name}'
@@ -90,7 +94,12 @@ OWNER=$(gh repo view --json owner -q .owner.login)
 REPO=$(gh repo view --json name -q .name)
 ```
 
-If `gh` is missing or unauthenticated → stop and tell the user how to install/login (`gh auth login`). Do not continue.
+If `gh` is missing or `GITHUB_TOKEN`/`GH_TOKEN` is unset → stop and ask the user to set
+`GITHUB_TOKEN` in `~/.bashrc` (GitHub PAT). Do not lead with `gh auth login`.
+
+Before every `git commit` on this flow, set author/committer email to
+`rohit.karan@nutanix.com` via `GIT_AUTHOR_EMAIL` / `GIT_COMMITTER_EMAIL` (never
+`git config --global`; never `*.ubvm.nutanix.com`).
 
 If `EXISTING_PR` is set:
 
@@ -220,7 +229,12 @@ If stacking is **not** mandatory → do **not** stack.
 If stacking **is** mandatory:
 
 - Order foundations → consumers
-- Each PR's base is the previous slice's **head branch** (GitHub stacked PR), not a fake merge
+- Each PR's base is the previous slice's **head branch** (not a fake merge)
+- After the PR chain exists, register a **GitHub Stack** via REST
+  (`POST /repos/{owner}/{repo}/stacks` with PR numbers bottom→top as JSON integers).
+  `--base` alone is incomplete — verify each PR's `.stack` is non-null.
+  Prefer `~/agents/era-airavata-coding-agent/scripts/github-stack.sh` when available;
+  full workflow: `~/agents/era-airavata-coding-agent/standards/stacked-prs.md`.
 - Keep each stacked PR still within the size targets above
 - State the stack order explicitly in the plan
 
@@ -374,6 +388,9 @@ Follow the repo's commit style when obvious from `git log`.
 
 ### 5.4 Push and open the PR
 
+Read and apply `~/skills/writing-skill/SKILL.md` to the approved title and body before `gh pr create`.
+
+
 ```bash
 git push -u "$REMOTE" HEAD
 ```
@@ -415,6 +432,18 @@ EOF
 
 Record each PR URL before starting the next slice.
 
+After **all** stacked PRs in the chain are open, create the GitHub Stack (bottom→top):
+
+```bash
+# integers required — do not use gh -f (it stringifies)
+echo '{"pull_requests":[<BOTTOM_PR>,<NEXT_PR>,...]}' | \
+  gh api --method POST "repos/$OWNER/$REPO/stacks" \
+    -H "Accept: application/vnd.github+json" \
+    -H "X-GitHub-Api-Version: 2026-03-10" \
+    --input -
+# or: ~/agents/era-airavata-coding-agent/scripts/github-stack.sh create "$OWNER/$REPO" <BOTTOM> <NEXT> ...
+```
+
 ### 5.5 After each PR
 
 Quick check:
@@ -430,8 +459,9 @@ If additions+deletions still look huge vs the plan, stop and ask the user before
 If you created a stack:
 
 1. Confirm each child PR's `baseRefName` equals the parent slice branch.
-2. Do not open upstack PRs against `DEFAULT_BRANCH` by mistake.
-3. If a later slice needed a fix in an earlier slice, update the earlier branch first, push, then rebase/merge forward through the stack (only with user approval if history rewrite / force-with-lease is required).
+2. Confirm `.stack` is non-null on every PR in the chain (`gh api repos/$OWNER/$REPO/pulls/<n> --jq .stack`).
+3. Do not open upstack PRs against `DEFAULT_BRANCH` by mistake.
+4. If a later slice needed a fix in an earlier slice, update the earlier branch first, push, then rebase/merge forward through the stack (only with user approval if history rewrite / force-with-lease is required).
 
 ---
 

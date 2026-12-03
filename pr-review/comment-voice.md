@@ -1,17 +1,22 @@
 # Comment voice (write like a strong human reviewer)
 
-Model comments on the voice of careful reviewers such as vbhw. The GitHub-facing text must read as something a teammate would type — not a form filled by a bot.
+The GitHub-facing text must read as something a teammate would type — not a form filled by a bot.
+
+**Must** also load and apply `~/skills/writing-skill/SKILL.md` to every
+GitHub comment fence (editing procedure) before the review artifact is written.
+`comment-voice` owns shape and reviewer tone; `writing-skill` owns AI-sounding
+prose patterns.
 
 ## Hard style rules
 
 1. **Sound human.** Short paragraphs. Natural sentences. "Please…", "I could not find…", "Worth confirming…", "Same issue in…".
 2. **Fewer parentheses.** Do not park extra facts in `(…)`. Put them in a following sentence, or drop them.
-3. **Flow.** Lead with what you noticed, then why it matters, then what you want. Do not open with a stiff label sandwich unless the issue is complex.
+3. **Flow.** Lead with what you noticed, then why it matters, then end the ask under an italic `*Suggestion:*` subheading (Blocking / Non-Blocking / Nit). Do not open with a stiff bold Issue/Description/Suggestion sandwich.
 4. **Code in backticks or fences.** Names like `registerCluster`, `Initialize`, `go-style.mdc` use inline backticks. Multi-line snippets use fenced `go` / `java` / `yaml` blocks.
 5. **One concern per comment.** If the same theme repeats, say "same in `file2` and `file3`" once.
 6. **Be specific.** Cite the symbol, the PR-description sentence, or the missing test by name.
 7. **No commit SHAs** in the ask. No "per policy" or "per checklist item 7".
-8. **Severity tag stays.** Keep `**[Blocking]**` / `**[Non-Blocking]**` / `**[Nit]**` / `**[Question]**` on the first line so publish stays consistent. Everything after that is prose.
+8. **Severity tag stays.** Keep `**[Blocking]**` / `**[Non-Blocking]**` / `**[Nit]**` / `**[Question]**` on the first line so publish stays consistent. After that: prose, then `*Suggestion:*` for Blocking / Non-Blocking / Nit (Questions have no Suggestion line).
 
 ## Preferred shapes
 
@@ -20,20 +25,23 @@ Model comments on the voice of careful reviewers such as vbhw. The GitHub-facing
 ```markdown
 **[Non-Blocking]**
 
-Every subtest repeats the same `audittest.Render` call and the same `want` comparison. A table-driven test with `name`, `method`, `request`, `outcome`, `wantMessage`, and `wantEmit` would be about half the size and would match `go-testing.mdc`. `assert.Equal` from testify would also give clearer failures than `t.Fatalf`.
+Every subtest repeats the same `audittest.Render` call and the same `want` comparison.
+
+*Suggestion:* Prefer a table-driven test with `name`, `method`, `request`, `outcome`, `wantMessage`, and `wantEmit` — about half the size and matches `go-testing.mdc`. Use `assert.Equal` from testify for clearer failures than `t.Fatalf`.
 ```
 
 ### Blocking / should-fix (when you need structure)
 
-Use light structure, still in full sentences — not telegram labels:
+Use light structure, still in full sentences — not telegram labels. Put the concrete ask under `*Suggestion:*`:
 
 ```markdown
 **[Blocking]**
 
 The PR description says the Helm ConfigMap needs no change, but `configmap.yaml` now uses `toYaml .Values.config` and adds `orchestrator_config.yaml`.
 
-That rewrite may be right — the old keys looked stale — but the description no longer matches the diff. Please:
+That rewrite may be right — the old keys looked stale — but the description no longer matches the diff.
 
+*Suggestion:* Please:
 1. Update the description to explain the ConfigMap rewrite.
 2. Confirm `orchestrator_config.yaml` is mounted or read. I could not find a Primus reader for it, and an unset `.Values.orchestratorConfig` would render `null`.
 3. Confirm `audit` and `ndb_server` land in the shipped values, and attach a `helm template` render.
@@ -52,7 +60,9 @@ Can you walk me through why the mutex on `InterceptorChain` is required? Who con
 ```markdown
 **[Nit]**
 
-No format args here — `errors.New("audit client is required")` is enough.
+No format args here.
+
+*Suggestion:* Prefer `errors.New("audit client is required")`.
 ```
 
 ## Anti-patterns (do not write)
@@ -67,12 +77,12 @@ No format args here — `errors.New("audit client is required")` is enough.
 **Suggestion:** Please update the Test Summary (with commands/results) and keep #29056 for e2e only (if applicable).
 ```
 
-Problems: robotic headings for every comment, stacked parentheses, checklist citations, hedging stacks.
+Problems: robotic bold Issue/Description/Suggestion sandwich, stacked parentheses, checklist citations, hedging stacks. Use prose + italic `*Suggestion:*` instead.
 
-## Mapping vbhw-style tags to our buckets
+## Mapping informal severity phrasing to our buckets
 
-| Human tag you may think | Our first line |
-|-------------------------|----------------|
+| Informal phrasing | Our first line |
+|-------------------|----------------|
 | Should fix / must fix | `**[Blocking]**` |
 | Suggestion / non-blocking | `**[Non-Blocking]**` |
 | Nit | `**[Nit]**` |
@@ -81,5 +91,6 @@ Problems: robotic headings for every comment, stacked parentheses, checklist cit
 
 ## Artifact vs GitHub body
 
-- **Issue / Description / Suggestion** fields in the markdown artifact are for the reviewing human in Cursor. Keep them clear and short.
-- **GitHub comment** fence is what gets posted. That fence must follow this voice doc. Do not paste the raw Issue/Description/Suggestion headings unless the comment is long and truly needs them — and even then rewrite as flowing prose under the severity tag.
+- **Issue / Description** fields in the markdown artifact are for the reviewing human in Cursor. Keep them clear and short.
+- Artifact and GitHub fence both use italic `*Suggestion:* <ask>` for Blocking / Non-Blocking / Nit.
+- **GitHub comment** fence is what gets posted. That fence must follow this voice doc: severity tag, short prose, then `*Suggestion:* …`. Do not paste bold `**Issue:**` / `**Description:**` / `**Suggestion:**` into the fence.

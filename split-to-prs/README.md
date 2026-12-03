@@ -4,6 +4,8 @@ Splits one pile of work (dirty tree, branch, chat changes, or an oversized PR) i
 
 ## Use it when
 
+**Must** use `writing-skill` on every PR title and body.
+
 You say "split this into smaller PRs", "split my branch", or "split this PR". It is **explicit-invocation only** (`disable-model-invocation: true`), so ask for it by name.
 
 GitHub only. If the remote is Gerrit-only (`refs/for/...`), the skill stops.

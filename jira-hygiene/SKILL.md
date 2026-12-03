@@ -12,6 +12,8 @@ disable-model-invocation: true
 
 # JIRA hygiene
 
+**Must** read and apply `~/skills/writing-skill/SKILL.md` on every peer-facing draft (editing procedure) **before** preview or publish. Format/audience guides below still apply; this skill governs how the prose reads.
+
 Writing rules and markup: `~/agents/era-airavata-coding-agent/standards/jira-writing.md`.
 Templates: `~/agents/era-airavata-coding-agent/templates/jira-description.md` and `jira-comment.md`.
 
@@ -45,6 +47,10 @@ $J transitions $KEY    # what status moves are possible now
 Never drop text someone else wrote. Merge it into your proposal.
 
 ## Step 3: Draft
+
+Before writing description or comment bodies, load
+`~/skills/writing-skill/SKILL.md` and apply its editing procedure to the
+draft. Do not show the preview until that pass is done.
 
 | Update | How to draft |
 |--------|--------------|
