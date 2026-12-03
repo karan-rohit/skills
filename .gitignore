@@ -5,3 +5,5 @@
 **/okta*
 **/*cookie*
 **/*secret*
+__pycache__/
+*.pyc
