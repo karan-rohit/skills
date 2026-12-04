@@ -105,6 +105,35 @@ $J assign $KEY <username> --approved
 Re-read with `$J get $KEY` to confirm. If the caller keeps metadata, log each change:
 `log.sh $KEY links "jira | $KEY | <url> | <what changed>"`.
 
+## Blocks / "blocked on" issue links (read before linking)
+
+When the human says mark **A blocked on B** (A is blocked by B; B blocks A):
+
+```bash
+# Correct — blocker first, blocked second:
+$J link BLOCKER BLOCKED "Blocks" --approved
+# Example: ERA-72521 and ERA-72343 blocked on ENG-1002979
+$J link ENG-1002979 ERA-72521 "Blocks" --approved
+```
+
+`$J link X Y "Blocks"` means **X blocks Y** (Y is blocked by X). Swapping the keys reverses the
+dependency in the UI.
+
+**Do not** create Blocks links via Atlassian MCP `jira_create_issue_link` using guessed
+`inward_issue_key` / `outward_issue_key` mapping. That path has produced the reverse of intent on
+`jira.nutanix.com`. Prefer `$J link`, then verify.
+
+**Always verify** before finishing (do not trust create success alone):
+
+```bash
+$J get BLOCKED    # must show: is blocked by BLOCKER
+$J get BLOCKER    # must show: blocks BLOCKED
+# or:
+$J search "issue in linkedIssues(BLOCKER, \"blocks\")"   # must list BLOCKED
+```
+
+If the verb is wrong, remove the link and recreate with the keys swapped, then verify again.
+
 ## Smart Checklist field
 
 ```bash

@@ -18,6 +18,8 @@ You say "update the JIRA", "comment on ERA-123", "move it to Code Review", or th
 - Default transport: `~/agents/era-airavata-coding-agent/scripts/jira.sh` with
   `JIRA_PERSONAL_TOKEN` from `~/.bashrc` (loaded automatically). Atlassian MCP only if already
   usable — never stalls on MCP auth. Write commands require an explicit `--approved` flag.
+- **Blocks links:** `jira.sh link BLOCKER BLOCKED Blocks` (blocker first). Always re-read with
+  `get` so the blocked ticket shows `is blocked by`. Do not guess MCP inward/outward for Blocks.
 - Closes superseded tickets as Won't Do with a reason. Never deletes tickets.
 
 ## Smart Checklist
