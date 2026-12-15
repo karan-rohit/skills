@@ -25,6 +25,12 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
     holes, count under-counts, dead registration, wrong-layer reuse, unbounded fan-out,
     **decision challenge** (§F), **rationale/mechanism truth** (§G), exhaustive registry tests,
     sync over/under-signaling. Intro must say `Implementation: in-place agent pass`. Never skip.
+13c. **High-signal probes** completed ([high-signal-probes.md](high-signal-probes.md)) when
+     triggers match — silent fail-open/noop while ON, DSL/catalog silent miscompile,
+     asymmetric gates, background-writer inventory, partial identity pairs, sealed-chain
+     drops, Stop-past-deadline, Helm/async description honesty, test authenticity.
+     Intro: `High-signal probes: completed` or `N/A (no matching surfaces)`. Never skip the
+     trigger check.
 14. No security vulnerabilities — run **review-security** when available, otherwise do the full in-place Security-equivalent pass ([bug-security-pass.md](bug-security-pass.md)).
 15. No redundant/unused variables, functions, fields, extractors, or workflows unless design/docs say they are intentional for a follow-up (one JIRA+TODO for a group — do not paste on every stub).
 15b. No register-but-never-resolve DI entries; shared clients/configs registered in the shared
@@ -49,7 +55,9 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 19. Dependent/pending/child tickets mentioned in comments as **ticket keys only** (links belong in PR body).
 20. Other potential errors/threats (nil deref, wrong error handling, resource leaks, authZ gaps,
     partial identity pairs, ambiguous `(T, bool, error)` emit/skip contracts, cross-language
-    FF/boolean parity, Dockerfile/`replace` drift for moved modules).
+    FF/boolean parity, Dockerfile/`replace` drift for moved modules, silent fail-open/noop
+    while a feature is ON, DSL/catalog compile that accepts inputs that never match at
+    runtime, asymmetric gates, Stop that waits past the caller deadline).
 21. Two variables in the same flow do not store the same value unless needed.
 22. Nested if/else/loops simplified where complexity can drop without obscuring intent.
 23. Agent suggestions for cleaner design (bucket as Non-Blocking or Question unless clearly wrong).
@@ -78,6 +86,11 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
      on cancel — e.g. controller-runtime `mgr.Start`). Branching only on
      `errors.Is(err, context.Canceled)` while prod can return nil → **Blocking**. Late-exit
      tests whose mocks return Canceled when prod returns nil → **Blocking** test gap.
+26e. Silent fail-open: resolve/`GetService` error → noop while feature/config is ON →
+     **Blocking** ([high-signal-probes.md](high-signal-probes.md) §H).
+26f. Asymmetric gate / background writers: block one mutate path in state S but sibling
+     create/update or in-process engines still write → **Blocking** / **Question**
+     ([high-signal-probes.md](high-signal-probes.md) §§J–K).
 
 ## Tests
 
@@ -98,6 +111,9 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
      not a subset / name-prefix heuristic; maps checked only against the allow-list are docs.
      Assert **only real** production constraints; drop over-constrained order/setup tests.
      Safety-critical silent-miss gaps → **Blocking**; otherwise Non-Blocking.
+28e. Test authenticity: assert on the **registered** instance (not a second clone); do not
+     only re-test framework manager behavior; exclusion reasons must match callee truth;
+     DSL/compiler negative tests lock silent-miscompile cases ([high-signal-probes.md](high-signal-probes.md) §§I,P).
 29. Changed functions aim for cyclomatic complexity **≤ 10** (flag higher).
 30. Tests themselves are correct (right helpers, assertions, no dead asserts); names/tables
     match repo testing guides; tests co-located with code.
@@ -127,6 +143,7 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 | Lifecycle API without hang/timeout + interleave-restart / late-exit-after-resume tests | Blocking |
 | Unrelated go.mod / go.sum / lockfile drift (ticket does not own a dep change) | Blocking |
 | Clear §A failure-path defect (partial input accepted, collapsed error codes, seal/Start-Stop bug, ambiguous emit/skip, count under-count) | Blocking |
+| Silent fail-open / noop while feature ON; DSL silent miscompile; asymmetric gate; Stop hangs past deadline | Blocking |
 | Missing failure-matrix / behavior test for a §A-critical path | Blocking |
 | Unused code / wrong-layer registration / reuse miss without follow-up note | Non-Blocking |
 | Complexity / inefficiency / weak tests (non-critical) | Non-Blocking |
@@ -164,3 +181,4 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 49. Decision challenge + rationale/mechanism truth + registry-test honesty run when triggered
     ([implementation-pass.md](implementation-pass.md) §§F–G / §C); related open-PR cohort when
     triggered (item 27b). Mark N/A with evidence when not triggered.
+50. High-signal probes trigger check completed (item 13c) — working table filled or N/A.

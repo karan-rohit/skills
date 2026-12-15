@@ -30,8 +30,18 @@ with Bugbot/lifecycle into one comment.
 - Dead fields/registrations/extractors nothing reads — drop or one JIRA+TODO for the group.
 - Silent failure modes (sealed chain dropping interceptors; missing identity → audits skipped;
   post-seal `Add*` that does not error).
+- **Silent fail-open:** `GetService`/resolve error → noop while the feature is ON — callers
+  think the real component is running → **Blocking** ([high-signal-probes.md](high-signal-probes.md) §H).
+- **DSL/catalog silent miscompile:** required field optional; `skip_if` without `equals`;
+  method key missing leading `/`; template typo only fails at Build; denylist leaf-only;
+  raw error text in templates → **Blocking** ([high-signal-probes.md](high-signal-probes.md) §I).
+- **Asymmetric gates:** block deregister/delete in state S but create/update still mutates →
+  close the hole or document it ([high-signal-probes.md](high-signal-probes.md) §J).
+- **Background-writer inventory** on quiesce/pause/drain: Ergon-like tasks, monitor/onboard
+  loops, sibling ACTIVE writers, related open PRs ([high-signal-probes.md](high-signal-probes.md) §K).
 - Provider/init ordering traps; document them when subtle (earlier provider before later
-  catalog checks; do not register audited handlers too late in PostInitialize).
+  catalog checks; do not register audited handlers too late in PostInitialize). Assert only
+  **real** order constraints (drop `NDBServer` before `Quiesce` when nothing requires it).
 - Race on fields written in `Initialize` and read from metrics/other goroutines → prefer
   `atomic.Pointer` or locking with a short comment on why.
 - Mutexes / atomics are **bidirectional**: ask whether they are essential (sequential provider
@@ -46,6 +56,7 @@ with Bugbot/lifecycle into one comment.
   registration, seal, runtime) before trusting a comment or PR claim; do not stop at the cited
   lines; fan out the same wrong/ambiguous reason across files ([implementation-pass.md](implementation-pass.md) §G).
 - Lifecycle: Start/Stop idempotency when introducing background workers (`Start→Stop→Start` test).
+- Stop/drain: after cancel, do not `Wait` past the caller deadline if work ignores cancel.
 - Snapshot under lock → act outside lock: require a re-check or generation/token; otherwise
   **Blocking** TOCTOU (revive, double-start, use-after-remove).
 - Readiness / drain / pause / watcher-or-inflight counts: timeout must fail or keep the signal
@@ -58,12 +69,14 @@ with Bugbot/lifecycle into one comment.
   replacement ⇒ work stays dark ⇒ **Blocking**.
 - Register shared clients/configs in the **shared** provider so later providers reuse them —
   do not bury reusable registration inside a leaf provider.
+- Feature B needs interceptor A (identity before audit): default wire must include A.
 - Wrap provider errors with which provider failed.
 - Dockerfile `COPY` + `go.mod` `replace` for every consumer when shared packages move.
 - Cross-service / cross-language FF and boolean parsing must match docs and the other side.
 - Ambiguous `(T, bool, error)` / `ok` contracts — name emit vs skip in the godoc.
 - Prefer typed enums over plain `string` when `Valid` exists.
 - Types that embed shared pointers: document **must not copy** after construction.
+- Domain ownership: ask before Blocking when service A encodes lifecycle owned by service B.
 
 ## Diff hygiene (author-introduced noise)
 
@@ -102,6 +115,11 @@ with Bugbot/lifecycle into one comment.
   deny-with-reason. Maps checked only against the allow-list are docs, not tests.
 - **Real constraints only:** do not assert ordering/setup nothing in production requires.
 - Drop tests that only re-assert a literal already protected by a stronger registry test.
+- Assert on the **registered** instance, not a second object built after `Register*`.
+- Do not re-test framework manager behavior already covered upstream — keep service-specific
+  asserts only.
+- Compiler/DSL: negative tests for each silent-miscompile class (missing required, bad key
+  form, undeclared template field, half `skip_if`).
 
 ## Docs and exported API
 
@@ -117,7 +135,9 @@ with Bugbot/lifecycle into one comment.
 
 ## Style (usually Nit / Non-Blocking)
 
-- Import grouping (stdlib / third-party / local), including local modules mistaken for stdlib.
+- Import grouping (stdlib / third-party / local). **Trap:** module paths with **no dot**
+  (e.g. `nutanix/ndb/...`) look like stdlib to `gofumpt` — use aliases so they stay in the
+  third-party/local group ([high-signal-probes.md](high-signal-probes.md) §N).
 - File names `snake_case`; descriptive names across large functions (no abbreviation sprawl).
 - `errors.New` vs unnecessary `fmt.Errorf`; constants instead of repeated string literals.
 - Complexity notes can be Non-Blocking when still readable (flat switches).
@@ -125,12 +145,19 @@ with Bugbot/lifecycle into one comment.
 - **Line length / wrap:** after loading repo style (`go-style.mdc` or equivalent), scan **lines
   this PR adds** for wrap violations (Go often ~100 columns). One collapsed Nit listing every
   offender with a cite to the style doc — do not nit one line and ignore the rest of the diff.
+- Redundant caller copy when the callee already clones; prefer `slices.Concat` over nested
+  `append` for joining allow-list sections; split large allow-lists by entity.
 
 ## Docs accuracy (beyond filler)
 
 - Comments/README/exclusion reasons must survive a **mechanism map**, not a cite-only glance.
 - Ambiguous defaults (“empty X defaults to Y”) — name vs value must be unambiguous.
 - Same wrong reason in config + test + PR description → one finding, all sites.
+- Human-readable contract/why — drop agent-oriented phrasing and closed-ticket noise in
+  config comments unless the ticket is an actionable follow-up.
+- MUST-read pointers when adding a gRPC/RPC (quiesce allow-list / catalog) so authors cannot
+  skip the checklist.
+- Deferred gaps: one ticket + one full write-up; other sites get a short pointer.
 
 ## Cross-cutting
 

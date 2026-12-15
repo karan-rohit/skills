@@ -34,7 +34,7 @@ Holistic pass: walk `/tmp/pr.diff` (or `git diff $BASE...$HEAD`) for hunks that 
 |--------|----------|
 | Blank-line churn | Add/remove empty lines next to untouched logic; blank line deleted after a map assign with no other change in the hunk |
 | Import-only cosmetics | Delete/insert the blank line between import groups; regroup imports with **zero** package add/remove/rename |
-| Comment reflow / duplication | Lengthen the same rationale across struct fields, methods, and README without new contracts; “who calls this” essays on thin wrappers |
+| Comment reflow / duplication | Lengthen the same rationale across struct fields, methods, and README without new contracts; “who calls this” essays on thin wrappers; agent-oriented phrasing (“for LLMs…”) or closed-ticket refs with no action |
 | Drive-by rename / move | Rename locals/files unrelated to the JIRA while claiming a narrow fix |
 | Unrelated file touch | Format-only or one-line whitespace in files outside the feature path |
 | Noise that hides logic | Formatting + behavior in one hunk so the semantic change is easy to miss |

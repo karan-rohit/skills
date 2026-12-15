@@ -3,9 +3,11 @@
 Both passes are **mandatory** on every PR review. Prefer Cursor Bugbot / Security Review subagents when the harness provides them. If not, **the agent performs the same review itself** — do not skip, do not stub, do not only write "skipped".
 
 After this file, also run the **implementation deep-dive** in
-[implementation-pass.md](implementation-pass.md) — it covers failure contracts, dead code,
-reuse, and stricter tests that this Bugbot/Security pass often does not. Do not double-count
-the same lifecycle finding in both places.
+[implementation-pass.md](implementation-pass.md) and the IF→THEN drills in
+[high-signal-probes.md](high-signal-probes.md) — they cover failure contracts, silent
+fail-open, DSL miscompile, asymmetric gates, background-writer inventory, dead code, reuse,
+and stricter tests that this Bugbot/Security pass often does not. Do not double-count the
+same lifecycle finding in both places.
 
 ## Decision tree
 
@@ -90,6 +92,10 @@ A triggered lifecycle diff is **not merge-ready** while any applicable box fails
 | Incomplete drain + late exit | Pause/drain times out but keeps the handle (honest count); Resume/restart skips because the handle still exists; when the old worker later exits there is **no** replacement start — cluster/work stays dark until process restart | **Blocking** |
 | Cancel-signal / mock–prod skew | Branch or cleanup gated only on `errors.Is(err, context.Canceled)` (or similar) while the real callee can return **nil** (or another non-Canceled error) on cancel; or tests mock Canceled when production returns nil — so replacement/cleanup never runs in prod while tests stay green | **Blocking** |
 | Missing adversarial tests | New lifecycle/readiness API with only happy-path tests (no hang/timeout, no remove-during-restart **and** no late-exit-after-resume when skip-if-present exists); or late-exit test that only passes because the mock returns Canceled | **Blocking** (critical test gap) |
+| Silent fail-open while enabled | Resolve/`GetService` failure → noop/disabled stand-in while the feature/config is ON (callers believe the real component is running) | **Blocking** — see [high-signal-probes.md](high-signal-probes.md) §H |
+| Asymmetric gate | New block on delete/deregister/pause in state S, but create/update/attach still mutates the same entity in S | **Blocking** / **Question** — see [high-signal-probes.md](high-signal-probes.md) §J |
+| Background writer still live | Drain/ready success while Ergon-like tasks, monitor/onboard loops, or sibling ACTIVE writers can still mutate | **Blocking** (honesty) or **Question** (ownership) — see [high-signal-probes.md](high-signal-probes.md) §K |
+| Stop hangs past deadline | Cancel then unconditional `Wait` ignoring caller ctx → Stop can hang forever if work ignores cancel | **Blocking** — see [high-signal-probes.md](high-signal-probes.md) §Q |
 
 Concrete shape for **Incomplete drain + late exit** (seen on SRE Pause/Resume):
 

@@ -11,6 +11,10 @@ does not match the real mechanism**, and **sibling open-PR gaps** on the same su
 
 Record in the intro: `Implementation: in-place agent pass`.
 
+**After this file:** run [high-signal-probes.md](high-signal-probes.md) (IF→THEN drills for
+silent fail-open, DSL miscompile, asymmetric gates, background-writer inventory, and related
+gaps). Do not skip when any of its triggers match.
+
 ---
 
 ## How this fits the rest of the skill (do not duplicate)
@@ -81,6 +85,9 @@ If empty after a real pass: `Implementation-equivalent: no issues found`.
 | Shallow-copy / shared pointer types | Type holds shared counters/pointers; copy after construct splits state | Non-Blocking (Blocking if easy API misuse) |
 | Rewrite / clone incompleteness | Rewrite copies some fields but drops credentials / equivalent | **Blocking** or **Question** |
 | Hard-fail vs log-only | Init failure that should abort only logs | **Question** → **Blocking** if silent broken boot |
+| Silent fail-open / noop while ON | Resolve/`GetService` error swallowed → noop/empty stand-in while feature/config is enabled | **Blocking** — hard-fail startup when ON; noop only when OFF ([high-signal-probes.md](high-signal-probes.md) §H) |
+| DSL/catalog silent miscompile | Required field optional; half-pair omit; lookup key ≠ runtime key; template typos only fail at Build; leaf-only denylist | **Blocking** ([high-signal-probes.md](high-signal-probes.md) §I) |
+| Asymmetric gate | Block delete/deregister in state S but create/update still mutates in S | **Blocking** / **Question** ([high-signal-probes.md](high-signal-probes.md) §J) |
 | Provider / Dockerfile / replace drift | New module import without `Dockerfile` COPY and `go.mod` `replace` / sibling `go.mod` | **Blocking** |
 
 When pause/drain/resume/counts appear, also apply [bug-security-pass.md](bug-security-pass.md)
@@ -128,6 +135,9 @@ matches §A or lifecycle probes; otherwise **Non-Blocking**.
 | Exhaustive registry / surface | When the PR adds allow/deny/exclude/gate lists over a **registered** surface (RPCs, handlers, participants, routes, features): the test must enumerate the **live registry** (or equivalent production registration), not a hand-copied subset or name-prefix heuristic. Prefer: every registered item appears in allow **or** deny-with-reason so a new entry forces an explicit decision. A map checked only against the allow-list (never against services) is documentation, not a test — **Blocking** if the policy is safety-critical, else **Non-Blocking** |
 | Real constraints only | Ordering / invariant asserts that nothing in production requires make later refactors harder — drop them (**Nit** / Non-Blocking). Keep only constraints a provider/framework check actually enforces |
 | Duplicate literal tests | Tests that only re-assert a slice/map literal already covered by a stronger registry test — suggest dropping (**Nit**) |
+| Assert registered instance | Building a second object and asserting on it (not what `Register*` stored) → Non-Blocking fix ([high-signal-probes.md](high-signal-probes.md) §P) |
+| Framework re-test | Service test that only re-proves manager/framework behavior already covered upstream → Nit drop/slim |
+| Exclusion reason vs callee | Reason strings (“not a get/list”, “side-effecting”) that contradict the handler → rewrite from callee truth (§F) |
 
 ---
 
@@ -211,5 +221,21 @@ Wrong mechanism repeated → usually **Non-Blocking** (fix wording everywhere + 
 Ambiguous wording → **Nit** / Non-Blocking. Claim that will cause incorrect follow-on
 implementation → prefer **Blocking** or a sharp **Question**.
 
+---
+
+## H–S. High-signal probes (do not skip)
+
+After §§A–G, run every applicable drill in
+[high-signal-probes.md](high-signal-probes.md):
+
+- **H** silent fail-open / noop while feature ON  
+- **I** compiler/DSL silent miscompile  
+- **J** asymmetric gate blast radius  
+- **K** background-writer inventory for quiesce/pause/drain  
+- **L–S** partial identity, sealed chains, import-path trap, Helm/async wording, test
+  authenticity, Stop-past-deadline, domain ownership, redundant copies  
+
+Fill that file’s working table before anti-noise finalization.
+
 See also: [reviewer-patterns.md](reviewer-patterns.md), [bug-security-pass.md](bug-security-pass.md),
-[checklist.md](checklist.md).
+[checklist.md](checklist.md), [high-signal-probes.md](high-signal-probes.md).

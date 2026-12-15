@@ -49,9 +49,21 @@ Check:
 
 1. New keys documented; defaults safe.  
 2. Templates do not render `null` for required mounts.  
-3. PR description matches actual config changes (false-claim check).
+3. PR description matches actual config changes (false-claim check).  
+4. Wholesale ConfigMap/template rewrites (`toYaml .Values.config`, new keys) must be
+   **named in the PR body** with why — “no Helm change” while the template was rewritten is
+   **Blocking** ([high-signal-probes.md](high-signal-probes.md) §O).  
+5. Ambiguous defaults: “empty X defaults to Y” must say whether X is the **name** or the
+   **value**.  
+6. Drop closed-ticket noise and agent-oriented phrasing from config comments unless the
+   ticket is an actionable follow-up.
 
 ## Auth / audit / IAM
 
 1. Parity with existing RBAC behavior unless intentional change is documented.  
-2. Audit messages accurate for async vs sync operations.
+2. Audit messages accurate for async vs sync operations (“requested …” when the RPC only
+   enqueues work).  
+3. Actor attribution matches the consumer (often **both** username and UUID).  
+4. Cross-language kill-switch / boolean parsing must match the other side and docs.  
+5. When this repo validates server-owned fields that the public OAS still allows, link or
+   raise the companion OpenAPI/spec PR (read-only / remove from samples).

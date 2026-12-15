@@ -30,6 +30,11 @@ security passes, writes the same artifact to the caller's `REVIEW_DIR`, and neve
   that prove behavior, **decision/blast-radius challenges** for new gates/lists,
   **rationale vs mechanism maps** (not cite-only), exhaustive registry coverage, and sync
   over/under-signaling (`implementation-pass.md`).
+- **High-signal probes** (also required when triggers match): IF→THEN drills for silent
+  fail-open/noop while ON, DSL/catalog silent miscompile, asymmetric gates, background-writer
+  inventory, partial identity, sealed-chain drops, Stop-past-deadline, Helm/async wording,
+  and test authenticity (`high-signal-probes.md`) — written so a cheap model can follow them
+  like a frontier pass.
 - Code quality, tests, docs, special surfaces, stacked-PR context, and **related open-PR
   cohort** scans when the PR owns a cross-cutting gate/drain/registry.
 - Anti-noise + diff hygiene: drop low-confidence comments on generated/vendor/CI format;
@@ -57,7 +62,7 @@ variables → draft/WIP gate → local checkout → pick `REVIEW_DIR` → load r
 
 ## Companion files in this folder
 
-`checklist.md`, `implementation-pass.md`, `artifact-guide.md`, `comment-template.md`, `comment-voice.md`, `reviewer-patterns.md`, `examples.md`, `special-surfaces.md`, `generated-artifacts.md`, `re-review.md`, `anti-noise.md`, `checkout.md`, `bug-security-pass.md`, `canvas-guide.md`.
+`checklist.md`, `implementation-pass.md`, `high-signal-probes.md`, `artifact-guide.md`, `comment-template.md`, `comment-voice.md`, `reviewer-patterns.md`, `examples.md`, `special-surfaces.md`, `generated-artifacts.md`, `re-review.md`, `anti-noise.md`, `checkout.md`, `bug-security-pass.md`, `canvas-guide.md`.
 
 ## Rules to know
 
@@ -70,5 +75,8 @@ variables → draft/WIP gate → local checkout → pick `REVIEW_DIR` → load r
   a defect means Question.
 - Bugbot-clean is not enough: the implementation deep-dive is mandatory every review
   (including decision challenge, mechanism-map rationale checks, and registry-test honesty).
+- After the implementation pass, run `high-signal-probes.md` for every matching trigger
+  (silent fail-open, DSL miscompile, asymmetric gates, background writers, …).
 - Do not trust a cited `file:line` alone — map the real mechanism before judging comments/PR claims.
 - Missing `*.pb.go` / codegen: classify generate-on-build vs commit-generated before Blocking.
+- Never put individual human reviewer names in skill files or review artifacts.

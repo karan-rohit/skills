@@ -12,14 +12,23 @@
 | Pause times out keeping the handle; Resume skips present; leftover exits with no replacement | Blocking |
 | New pause/drain API with only happy-path tests (no hang, no remove-during-restart / late-exit) | Blocking |
 | Safety-critical allow/deny list tested only on a subset / name-prefix of the live registry | Blocking |
+| Resolve fails → silent noop while feature/config is ON | Blocking |
+| Catalog/policy compiles a key/template that can never match at runtime | Blocking |
+| Deregister blocked in state S but create/update still mutates in S | Blocking |
+| DrainCheck success while a local task engine / monitor loop can still write | Blocking |
+| Stop cancels then waits forever past the caller deadline | Blocking |
 | Table-driven test would halve duplication | Non-Blocking |
 | Comment/PR reason for ordering does not match the real framework mechanism | Non-Blocking |
+| Audit success text says "registered" but RPC only enqueues a task | Non-Blocking |
+| Exclusion reason contradicts the handler | Non-Blocking |
 | PR deletes/adds blank lines or import blanks with no semantic change (collapsed) | Nit |
 | Import in wrong group / added lines past repo wrap width | Nit |
+| `nutanix/ndb/...` pulled into stdlib import group (no-dot path trap) | Nit |
 | `atomic.*` in a single-goroutine test | Nit |
 | Over-constrained order assert nothing in prod requires | Nit |
 | "Should this gate stay? Callers still need it during mode X" | Question |
 | Sibling open PR still writes under this PR's new freeze/drain mode | Question |
+| Background writer gap owned by another ticket/PR | Question |
 
 ## Human GitHub comments (copy this voice)
 
@@ -136,6 +145,45 @@ invalid-input error the service already returns.
 
 *Suggestion:* Pass through the service `AppError` unchanged, and map empty `cluster_id` with
 the existing invalid-input helper.
+```
+
+### Blocking — silent fail-open / noop while enabled
+
+```markdown
+**[Blocking]**
+
+`resolveSREControl` swallows the `GetService` error and returns `noopSREControl` even when
+SRE is enabled. Quiesce then reports success while Pause/Resume never run against the real
+engine.
+
+*Suggestion:* Pass the enabled flag into resolve and fail startup when the real component is
+missing while SRE is on. Keep noop only for the disabled path, and add a regression test.
+```
+
+### Blocking — catalog/policy silent miscompile
+
+```markdown
+**[Blocking]**
+
+`lookupMethod` accepts `pkg.Service/Method` without a leading `/`, but the interceptor looks
+up `/pkg.Service/Method`. A mis-keyed catalog compiles cleanly into a rule that never matches,
+so those RPCs quietly skip auditing.
+
+*Suggestion:* Reject keys missing the leading `/` at compile time, and add a negative test.
+Also dry-run templates with `missingkey=error` so undeclared fields fail Compile, not Build.
+```
+
+### Blocking — asymmetric gate
+
+```markdown
+**[Blocking]**
+
+Deregister is blocked while leftover networks/profiles remain, but profile create still
+accepts a ready internal network after the cluster is already `DELETING`. Writers can keep
+attaching during teardown.
+
+*Suggestion:* Run the same “cluster must be ACTIVE” check on the create/attach paths (or
+document why that hole is intentional) and cover it with a test.
 ```
 
 ### Blocking — ambiguous emit/skip contract

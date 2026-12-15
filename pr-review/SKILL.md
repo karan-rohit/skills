@@ -2,14 +2,14 @@
 name: pr-review
 description: >-
   Structured GitHub PR review that validates JIRA linkage, PR description accuracy,
-  bugs/security, a mandatory implementation deep-dive (failure cases, inefficiencies,
-  dead code, stricter tests, decision/blast-radius challenges, rationale vs mechanism maps,
-  exhaustive registry tests), code quality, docs, stacked-PR and related open-PR cohort
-  context, then writes an iteration review artifact (markdown, optional Cursor canvas) with
-  Blocking/Non-Blocking/Nit/Question findings and GitHub-pasteable comments. Use when the
-  user asks to review a PR, /pr-review, or review a pull request. GitHub PRs only (not
-  Gerrit). Also has a local-branch mode that self-reviews a branch before any PR exists
-  (no GitHub reads or posts). Works in any harness (Cursor or not). Companion: publish-pr-review.
+  bugs/security, a mandatory implementation deep-dive, high-signal IF/THEN probes (silent
+  fail-open, DSL miscompile, asymmetric gates, background-writer inventory), code quality,
+  docs, stacked-PR and related open-PR cohort context, then writes an iteration review
+  artifact (markdown, optional Cursor canvas) with Blocking/Non-Blocking/Nit/Question
+  findings and GitHub-pasteable comments. Use when the user asks to review a PR,
+  /pr-review, or review a pull request. GitHub PRs only (not Gerrit). Also has a
+  local-branch mode that self-reviews a branch before any PR exists (no GitHub reads or
+  posts). Works in any harness (Cursor or not). Companion: publish-pr-review.
 disable-model-invocation: true
 ---
 
@@ -71,35 +71,26 @@ export GH_TOKEN="${GH_TOKEN:-$GITHUB_TOKEN}"
 
 ## Local-branch mode (self-review before a PR exists)
 
-Use when the caller (for example `era-airavata-coding-agent` phase 50) sets `LOCAL_MODE=1`. Same
-review bar, same artifact format, but the input is a local diff and nothing touches GitHub.
+When caller sets `LOCAL_MODE=1`: same review bar/artifact; input is a local diff; **never**
+`gh` / post / publish-pr-review.
 
 ```text
 LOCAL_MODE=1
-GIT_ROOT=               # local clone or worktree (required)
-BASE_REF=origin/master  # or the lower stacked branch
+GIT_ROOT=               # required
+BASE_REF=origin/master  # or lower stacked branch
 HEAD_REF=               # branch under review
 JIRA_KEY=               # required
-REVIEW_DIR=             # given by the caller (e.g. ~/agents-metadata/<KEY>/self-review); else Step 1 rules
-PR_BODY_FILE=           # optional draft PR body; enables the description checks
+REVIEW_DIR=             # caller dir or Step 1
+PR_BODY_FILE=           # optional draft body
 ```
 
-Overrides, step by step (everything not listed runs as normal):
-
-| Step | In local mode |
-|------|---------------|
-| 0 / 0b | Skip PR URL parsing and the draft/WIP gate. |
-| 0c | Skip checkout; review `GIT_ROOT` as is (`git -C $GIT_ROOT switch $HEAD_REF` only if the tree is clean). |
-| 1 | Use the caller's `REVIEW_DIR` (mkdir -p). `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md`. |
-| 3 | Replace all `gh` calls with: `git -C $GIT_ROOT diff $BASE_REF...$HEAD_REF > /tmp/pr.diff`, `git -C $GIT_ROOT diff --stat $BASE_REF...$HEAD_REF > /tmp/pr-files.txt`, `git -C $GIT_ROOT log --format='%h %s' $BASE_REF..$HEAD_REF > /tmp/pr-commits.txt`. Title = first commit subject; body = `PR_BODY_FILE` content if given. No comments to load. Stack = the caller's statement, if any. Related open-PR cohort = N/A unless the caller supplies sibling PR numbers/URLs. |
-| 5 | Iterations work the same (append `## Iteration N`); the delta table compares with the previous local iteration. |
-| 6.1 | If `PR_BODY_FILE` is empty, mark items 1-10 `N/A (no PR body yet)`; still check commit messages carry `JIRA_KEY`. Otherwise run them against the draft body. |
-| 6.4 | Size: `git -C $GIT_ROOT diff --shortstat $BASE_REF...$HEAD_REF`. |
-| 7 | Header: write `PR: local branch $HEAD_REF (no PR yet)` and `Repo: <repo name> (local)`. Mark every comment `published: false`; GitHub fences are still written (they become self-fix notes). No canvas. |
-| 7b | Skip the overall reviewer note. |
-| 8 | Print `REVIEW_MD`, counts per bucket, Blocking titles, and next action: "Fix Blocking findings (and chosen Non-Blocking), then re-run local mode." Never suggest publish-pr-review in local mode. |
-
-Hard rule: in local mode never call `gh`, never post, never run publish-pr-review.
+| Step | Local mode |
+|------|------------|
+| 0/0b/0c | Skip PR URL, draft gate, checkout (switch `HEAD_REF` only if tree clean). |
+| 1 | `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md` (mkdir -p). |
+| 3 | `git diff/stat/log $BASE_REF...$HEAD_REF` → `/tmp/pr.diff` etc. No GitHub comments. Cohort N/A unless caller supplies siblings. |
+| 6.1 | Empty `PR_BODY_FILE` → items 1–10 N/A; still require `JIRA_KEY` in commits. |
+| 7/7b/8 | Header `PR: local branch $HEAD_REF`; all `published: false`; no canvas; no overall note; next action = fix Blocking then re-run local mode (never publish). |
 
 ---
 
@@ -117,74 +108,18 @@ Follow [checkout.md](checkout.md) now (or right after Step 3 once PR metadata ex
 
 ## Step 1 — Resolve REVIEW_DIR (where to save the review)
 
-Run these checks **in order**. Stop at the first success. Create the directory if it does not exist (`mkdir -p`).
+Pick the **first** that works (`mkdir -p`). Print `REVIEW_DIR=...`.
 
-### 1.1 User override
+1. User override / `{{PR_REVIEW_CANVAS_DIR}}` / env.  
+2. **Cursor-only optional:** `~/.cursor/projects/<workspace>/canvases` (canvas later still
+   requires markdown in Step 7).  
+3. Sibling of `nutanix-era-airavata`: `$(dirname "$AIRAVATA")/pr-reviews` (prefer
+   `$(dirname "$GIT_ROOT")/nutanix-era-airavata` when present).  
+4. `$(dirname "$GIT_ROOT")/pr-reviews`.  
+5. `$(pwd)/pr-reviews`.
 
-If the user named a folder, or env/`{{PR_REVIEW_CANVAS_DIR}}` is set and writable:
-
-```bash
-REVIEW_DIR="<that path>"
-mkdir -p "$REVIEW_DIR"
-```
-
-### 1.2 Cursor canvases folder (optional bonus location)
-
-Only if this path exists or can be created and you are in Cursor:
-
-```bash
-# Replace <workspace> with the current workspace folder name under ~/.cursor/projects/
-CANDIDATE="$HOME/.cursor/projects/<workspace>/canvases"
-if [ -d "$HOME/.cursor/projects" ]; then
-  # pick the workspace that contains GIT_ROOT or the current workspace
-  ...
-fi
-```
-
-If you use this directory, you may **also** write a Cursor `.canvas.tsx` later (Step 7 optional). You **must still** write the markdown file in Step 7.
-
-### 1.3 Sibling `pr-reviews` next to `nutanix-era-airavata`
-
-```bash
-# Find airavata near GIT_ROOT / home / common parents
-AIRAVATA=$(find "$(dirname "$GIT_ROOT")" "$HOME" -maxdepth 3 -type d -name 'nutanix-era-airavata' 2>/dev/null | head -1)
-# Prefer: parent of GIT_ROOT if that parent contains nutanix-era-airavata
-PARENT="$(dirname "$GIT_ROOT")"
-if [ -d "$PARENT/nutanix-era-airavata" ]; then
-  AIRAVATA="$PARENT/nutanix-era-airavata"
-fi
-if [ -n "$AIRAVATA" ] && [ -d "$AIRAVATA" ]; then
-  REVIEW_DIR="$(dirname "$AIRAVATA")/pr-reviews"
-  mkdir -p "$REVIEW_DIR"
-fi
-```
-
-### 1.4 Sibling `pr-reviews` next to the repo under review
-
-```bash
-if [ -z "$REVIEW_DIR" ] && [ -n "$GIT_ROOT" ] && [ -d "$GIT_ROOT" ]; then
-  REVIEW_DIR="$(dirname "$GIT_ROOT")/pr-reviews"
-  mkdir -p "$REVIEW_DIR"
-fi
-```
-
-### 1.5 Last resort
-
-```bash
-if [ -z "$REVIEW_DIR" ]; then
-  REVIEW_DIR="$(pwd)/pr-reviews"
-  mkdir -p "$REVIEW_DIR"
-fi
-```
-
-**Required:** print `REVIEW_DIR=...` to the user.  
-After `JIRA_KEY` is known (Step 3), set:
-
-```text
-REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md
-```
-
-If `JIRA_KEY` is unknown, use `NOJIRA-${OWNER}-${REPO}-${PULL_NUMBER}-PR-Review.md`.
+After `JIRA_KEY` (Step 3): `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md`.  
+Unknown JIRA → `NOJIRA-${OWNER}-${REPO}-${PULL_NUMBER}-PR-Review.md`.
 
 ---
 
@@ -276,17 +211,17 @@ Assign **exactly one** bucket per finding:
 
 | Bucket | When |
 |--------|------|
-| Blocking | Bug; security; false claim in PR body; missing/invalid JIRA; missing Test Summary; undisclosed side effect; critical test gap; missing prerequisite/cross-repo PR callout; data-loss race; false ready/drained/zero or dishonest timeout on lifecycle signals; snapshot-then-act TOCTOU; incomplete drain + resume skip with no late-exit replacement; cancel path / mocks that only honor `Is(Canceled)` while prod returns nil; new lifecycle API without hang/timeout + interleave / late-exit tests; clear implementation failure-path defects ([implementation-pass.md](implementation-pass.md) §A); safety-critical gate/list with only partial / non-registry coverage; unrelated `go.mod`/`go.sum`/lockfile drift when the ticket does not own a dep change |
-| Non-Blocking | Real improvement that need not block merge alone; dead/unused registration; reuse misses; widespread author-introduced blank/import/comment noise; wrong/ambiguous rationale after mechanism map; non-critical weak registry tests |
-| Nit | Style / tiny polish; line-length on added lines; over-signaled atomics; collapsed blank-line / import-only / comment-noise hygiene; over-constrained test asserts |
-| Question | Intent unclear — ask before asserting a defect; gate blast-radius / design-owned decisions; sibling open-PR ownership of a gap |
+| Blocking | Bug; security; false claim in PR body; missing/invalid JIRA; missing Test Summary; undisclosed side effect; critical test gap; missing prerequisite/cross-repo PR callout; data-loss race; false ready/drained/zero; snapshot TOCTOU; incomplete drain + late-exit gap; cancel/mock–prod skew; lifecycle test gaps; clear §A defects; silent fail-open/noop while ON; DSL silent miscompile; asymmetric gate; Stop hangs past deadline; safety-critical partial registry coverage; unrelated module/lock drift |
+| Non-Blocking | Real improvement that need not block merge alone; dead/unused registration; reuse misses; widespread author-introduced blank/import/comment noise; wrong/ambiguous rationale after mechanism map; non-critical weak registry tests; async wording / exclusion-reason honesty |
+| Nit | Style / tiny polish; line-length on added lines; over-signaled atomics; collapsed blank-line / import-only / comment-noise hygiene; no-dot import-path stdlib trap; over-constrained test asserts |
+| Question | Intent unclear — ask before asserting a defect; gate blast-radius / design-owned decisions; sibling open-PR / background-writer ownership of a gap |
 
-Unsure Blocking vs Non-Blocking → **Non-Blocking**, **except** for concurrency/lifecycle honesty
-probes, **clear §A implementation failure-path hits**, and **module-file drift** in
-[bug-security-pass.md](bug-security-pass.md) / [implementation-pass.md](implementation-pass.md) /
-[anti-noise.md](anti-noise.md): when those probes fire and the defect is clear, prefer
-**Blocking**. Do not recommend merge (and in local mode do not treat the review as clean) while
-any such Blocking remains. Unsure if defect → **Question**.
+Unsure Blocking vs Non-Blocking → **Non-Blocking**, **except** clear hits on concurrency/lifecycle
+honesty, §A failure paths, high-signal probes H/I/J/Q, and module-file drift
+([bug-security-pass.md](bug-security-pass.md) / [implementation-pass.md](implementation-pass.md) /
+[high-signal-probes.md](high-signal-probes.md) / [anti-noise.md](anti-noise.md)) → prefer
+**Blocking**. Do not recommend merge (or clean local self-review) while any such Blocking
+remains. Unsure if defect → **Question**.
 
 ---
 
@@ -376,15 +311,22 @@ Intro lines to use:
 ### 6.2b Implementation deep-dive (required — never skip)
 
 Bugbot-clean is **not** enough. Run [implementation-pass.md](implementation-pass.md) on every
-changed executable path — the holistic loop fills gaps the Bugbot/Security and checklist
-passes often skim: failure/partial inputs, collapsed error codes, Start/Stop/seal
-idempotency, validation holes, count under-counts, dead/unused registration, wrong-layer
-reuse, unbounded fan-out, tests that prove **behavior** (not wrapper types), **decision
-challenge** for new gates/lists (§F), **rationale/mechanism truth** with a holistic mechanism
-map — not cite-only (§G), exhaustive registry vs partial coverage tests, and sync
-over/under-signaling. Intro line: `Implementation: in-place agent pass`. Fold findings with
-that file’s severity cheat sheet. Also use [reviewer-patterns.md](reviewer-patterns.md) as
-the smell catalog.
+changed executable path (failure/partial inputs, seal/Start-Stop, dead registration, reuse,
+decision challenge §F, mechanism map §G, exhaustive registry tests, sync fidelity). Intro:
+`Implementation: in-place agent pass`. Smell catalog: [reviewer-patterns.md](reviewer-patterns.md).
+
+### 6.2c High-signal probes (required trigger check — never skip)
+
+After 6.2b, open [high-signal-probes.md](high-signal-probes.md). For **every** probe whose
+Trigger matches the diff, fill the working table (IF→THEN). Do not skim.
+
+Must catch when triggered: silent fail-open/noop while ON (**H**); DSL/catalog silent
+miscompile (**I**); asymmetric gates (**J**); background-writer inventory on
+quiesce/pause/drain (**K**); partial identity (**L**); sealed-chain / wiring (**M**);
+no-dot import trap (**N**); Helm/async/comment honesty (**O**); test authenticity (**P**);
+Stop-past-deadline (**Q**); domain ownership (**R**).
+
+Intro: `High-signal probes: completed` or `High-signal probes: N/A (no matching surfaces)`.
 
 ### 6.3 Anti-noise + diff hygiene (before writing findings)
 
@@ -419,9 +361,9 @@ failures against stale gitignored stubs are reviewer setup, not PR defects.
 
 ### 6.6 Code / tests / docs / general
 
-Complete remaining items in [checklist.md](checklist.md) (including 13b / 15b / 16b / 17b /
-18b / 18c / 27b / 28c / 28d / 33b / 49).
-Confirm the Step 6.2b implementation pass was actually run — do not mark Pass by default.
+Complete remaining items in [checklist.md](checklist.md) (including 13b / 13c / 15b / 16b /
+17b / 18b / 18c / 26e / 26f / 27b / 28c / 28d / 28e / 33b / 49 / 50).
+Confirm Steps 6.2b and 6.2c actually ran — do not mark Pass by default.
 
 Language naming: Go → Google Go; Java → google-java-format / repo Java; else repo.
 Cyclomatic complexity target for changed functions: **≤ 10**.
@@ -486,27 +428,11 @@ Do not publish to GitHub from this skill.
 
 ## GitHub paste template (human voice)
 
-**Mandatory before writing fences:** [comment-voice.md](comment-voice.md) **and** `~/skills/writing-skill/SKILL.md` (run the editing procedure on every GitHub fence).
-
-Severity tag on line 1. Then short prose. For Blocking / Non-Blocking / Nit, end with an italic `*Suggestion:*` subheading. Do **not** put bold `Issue` / `Description` / `Suggestion` headings in the GitHub body.
-
-```markdown
-**[Blocking]**
-
-The Test Summary only points at #29056, but this PR already adds unit tests for `ResolveDataDurability` and the mappers.
-
-*Suggestion:* List what you ran on this PR and the results. Keep #29056 for the workflow/e2e coverage.
-```
-
-Questions (no Suggestion line):
-
-```markdown
-**[Question]**
-
-Can you explain why this mutex is essential? Who contends with `AddUnary` during startup?
-```
-
-More shapes: [comment-template.md](comment-template.md), [examples.md](examples.md).
+**Mandatory before fences:** [comment-voice.md](comment-voice.md) **and**
+`~/skills/writing-skill/SKILL.md`. Line 1 = severity tag. Short prose. Blocking /
+Non-Blocking / Nit end with italic `*Suggestion:*`. No bold Issue/Description/Suggestion
+headings. Questions omit Suggestion. Shapes: [comment-template.md](comment-template.md),
+[examples.md](examples.md).
 
 ---
 
@@ -515,27 +441,28 @@ More shapes: [comment-template.md](comment-template.md), [examples.md](examples.
 1. Execute Steps 0→8 in order. After each step, confirm its outputs exist before the next.  
 2. Required tools: shell, `gh`, file read/write. Everything else is optional.  
 3. Never invent JIRA/API results.  
-4. Never claim a Bugbot/Security **subagent** ran if you did the in-place pass — label it `in-place agent pass`. Never skip Bugbot, Security, or the **implementation** pass (6.2b).  
-5. Prefer fewer high-confidence findings over many guesses — but do **not** drop clear §A failure-path or inefficiency hits to stay quiet.  
+4. Never claim a Bugbot/Security **subagent** ran if you did the in-place pass — label it `in-place agent pass`. Never skip Bugbot, Security, implementation (6.2b), or high-signal probes (6.2c).  
+5. Prefer fewer high-confidence findings over many guesses — but do **not** drop clear §A, lifecycle, or high-signal H/I/J/K/Q hits to stay quiet.  
 6. If line vs general comment is unclear → set `anchor: ask` in metadata and ask the user before publish.  
 7. If `REVIEW_DIR` resolution fails, create `pr-reviews` beside `nutanix-era-airavata` when found, else beside `GIT_ROOT`, else under `pwd` (Step 1).  
 8. Markdown artifact is mandatory. Cursor canvas is optional.
 9. GitHub only — do not publish to Gerrit via these skills. Local-branch mode never publishes anywhere.
-10. Run anti-noise + diff-hygiene filters before finalizing findings (drop generated/vendor noise; flag author-introduced blank/import/comment churn; **Blocking** on unrelated module/lock drift).  
-10b. Lifecycle reviews: prove cancel via production contract + ctx (not error-only `Is(Canceled)`); mocks must match prod (including nil). Failures are **Blocking** — no clean/merge-ready claim while open.
+10. Run anti-noise + diff-hygiene before finalizing (drop generated/vendor noise; flag author blank/import/comment churn; **Blocking** on unrelated module/lock drift).  
+10b. Lifecycle: prove cancel via production contract + ctx; mocks must match prod (including nil). Failures are **Blocking**.
 11. On Iteration 2+, finish the re-review delta table before new comment blocks.
-12. GitHub fences follow [comment-voice.md](comment-voice.md) **and** `~/skills/writing-skill/SKILL.md`: human prose, few parentheses, backticks/fences for code, and `*Suggestion:*` for Blocking / Non-Blocking / Nit.
-13. Cross-check PR description claims against the diff (metrics, logs, Helm, tests, log-level promises).
+12. GitHub fences follow [comment-voice.md](comment-voice.md) **and** `~/skills/writing-skill/SKILL.md`.
+13. Cross-check PR description claims against the diff (metrics, logs, Helm, tests, log levels).
 14. Prefer concrete asks and repo style cites (`go-style.mdc`, `go-testing.mdc`) over generic advice.
-15. Before Blocking on "missing generated stubs", run [generated-artifacts.md](generated-artifacts.md): `git check-ignore` + Makefile/CI regen. Gitignored generate-on-build trees must not be demanded in the PR; do not trust local compile or Bugbot alone on this.
-16. Implementation deep-dive is mandatory ([implementation-pass.md](implementation-pass.md)): failure cases, dead code, reuse, stricter tests, decision challenge (§F), rationale/mechanism truth with a holistic mechanism map (§G), exhaustive registry tests, sync over/under-signaling. `Implementation: in-place agent pass` in the intro.
-17. When triggered, run the related open-PR cohort scan (Step 3) — stack ownership alone is not enough for cross-cutting gates/drains/registries.
-18. Do not trust cited `file:line` alone when verifying comments/PR claims — map the real mechanism (providers, stages, registration, seal, runtime) first.
+15. Before Blocking on "missing generated stubs", run [generated-artifacts.md](generated-artifacts.md).
+16. Implementation deep-dive + high-signal probes are mandatory ([implementation-pass.md](implementation-pass.md), [high-signal-probes.md](high-signal-probes.md)).
+17. When triggered, run the related open-PR cohort scan (Step 3) and probe **K** background-writer inventory.
+18. Do not trust cited `file:line` alone — map the real mechanism first.
 19. Style wrap: scan **added** lines against repo style; one Nit listing all offenders.
+20. Never name individual human reviewers in skill files or review artifacts.
 
 ## Additional resources
 
-- [checklist.md](checklist.md), [implementation-pass.md](implementation-pass.md), [bug-security-pass.md](bug-security-pass.md)
+- [checklist.md](checklist.md), [implementation-pass.md](implementation-pass.md), [high-signal-probes.md](high-signal-probes.md), [bug-security-pass.md](bug-security-pass.md)
 - [artifact-guide.md](artifact-guide.md), [comment-template.md](comment-template.md), [comment-voice.md](comment-voice.md)
 - [reviewer-patterns.md](reviewer-patterns.md), [examples.md](examples.md), [special-surfaces.md](special-surfaces.md)
 - [generated-artifacts.md](generated-artifacts.md), [re-review.md](re-review.md), [anti-noise.md](anti-noise.md), [checkout.md](checkout.md)

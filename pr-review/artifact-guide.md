@@ -38,6 +38,13 @@ review_dir: /absolute/path/to/pr-reviews
 
 Two to five sentences: what this PR aims to fix or add.
 
+Also record tooling lines, for example:
+
+- `Bugbot: in-place agent pass` / `Security: in-place agent pass`
+- `Implementation: in-place agent pass`
+- `High-signal probes: completed` or `High-signal probes: N/A (no matching surfaces)`
+- Checkout mode; related open PRs (or none found)
+
 ## Stack (optional)
 
 - #123 → #456 → #PULL_NUMBER (bottom to top)
