@@ -227,4 +227,6 @@ Before writing findings, confirm:
 - [ ] Related open-PR cohort noted when K triggered  
 - [ ] No reviewer personal names appear in the artifact  
 
-Then continue to anti-noise finalization and the review artifact.
+Then run [evidence-depth.md](evidence-depth.md) (mandatory), then
+[ndb-product-checks.md](ndb-product-checks.md) when airavata triggers match, then anti-noise
+finalization and the review artifact.

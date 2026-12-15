@@ -15,8 +15,10 @@ prose patterns.
 4. **Code in backticks or fences.** Names like `registerCluster`, `Initialize`, `go-style.mdc` use inline backticks. Multi-line snippets use fenced `go` / `java` / `yaml` blocks.
 5. **One concern per comment.** If the same theme repeats, say "same in `file2` and `file3`" once.
 6. **Be specific.** Cite the symbol, the PR-description sentence, or the missing test by name.
-7. **No commit SHAs** in the ask. No "per policy" or "per checklist item 7".
+7. **No commit SHAs** in the ask. No "per policy" or "per checklist item 7". No F#/Q# cross-refs in the GitHub fence (those stay in the report).
 8. **Severity tag stays.** Keep `**[Blocking]**` / `**[Non-Blocking]**` / `**[Nit]**` / `**[Question]**` on the first line so publish stays consistent. After that: prose, then `*Suggestion:*` for Blocking / Non-Blocking / Nit (Questions have no Suggestion line).
+9. **Scenario before blame.** Prefer “When X, `path` does Y, so Z” over “you forgot”. Describe the code, not the person.
+10. **Intent-first when uncertain.** If the design might be intentional, open with a confirm question, then the scenario; keep the severity tag. Put the concrete patch under `*Suggestion:*` as “likely fix” wording, not an order, when confidence is `likely` rather than `verified`.
 
 ## Preferred shapes
 
@@ -53,6 +55,21 @@ That rewrite may be right — the old keys looked stale — but the description 
 **[Question]**
 
 Can you walk me through why the mutex on `InterceptorChain` is required? Who contends with `AddUnary` during startup?
+```
+
+### Blocking with scenario + confirm (confidence likely)
+
+```markdown
+**[Blocking]**
+
+Could we confirm whether `resolveControl` is meant to fall back to a noop when the real
+component is missing while the feature is enabled?
+
+When SRE is on and `GetService` fails, the noop path still reports success, so Pause never
+runs against the engine (`quiesce.go:104`).
+
+*Suggestion:* Fail startup when the feature is on and the component is missing; keep noop
+only for the disabled path. A regression test for the missing-service case would lock it.
 ```
 
 ### Nit

@@ -11,9 +11,9 @@ does not match the real mechanism**, and **sibling open-PR gaps** on the same su
 
 Record in the intro: `Implementation: in-place agent pass`.
 
-**After this file:** run [high-signal-probes.md](high-signal-probes.md) (IF→THEN drills for
-silent fail-open, DSL miscompile, asymmetric gates, background-writer inventory, and related
-gaps). Do not skip when any of its triggers match.
+**After this file:** run [high-signal-probes.md](high-signal-probes.md) (IF→THEN drills), then
+[evidence-depth.md](evidence-depth.md) (change map, scenario matrix, ledger, skeptic), then
+[ndb-product-checks.md](ndb-product-checks.md) when airavata triggers match.
 
 ---
 

@@ -43,11 +43,45 @@ Also record tooling lines, for example:
 - `Bugbot: in-place agent pass` / `Security: in-place agent pass`
 - `Implementation: in-place agent pass`
 - `High-signal probes: completed` or `High-signal probes: N/A (no matching surfaces)`
+- `Evidence/depth: completed`
+- `NDB product checks: …` or `N/A`
 - Checkout mode; related open PRs (or none found)
 
 ## Stack (optional)
 
 - #123 → #456 → #PULL_NUMBER (bottom to top)
+
+## Change map and reading order
+
+| # | File | Role | Risk | Why read it |
+|---|------|------|------|-------------|
+| 1 | `path` | core logic | High | … |
+
+Generated/vendor listed as not reviewed. Prioritization note if the PR is large.
+
+## Logic / scenario matrix
+
+| # | Scenario | Expected | Actual (path:line) | OK? | Test |
+|---|----------|----------|--------------------|-----|------|
+| 1 | Happy path | … | … | Y/N | … |
+
+Or one line: `N/A (docs/YAML-only)`.
+
+## Verification ledger
+
+| # | Check | Method | Evidence | Result |
+|---|-------|--------|----------|--------|
+| 1 | … | `go test …` | exit 0 / key line | Pass |
+
+**Not verified:** … (with reason)
+
+## Design / Jira alignment
+
+| ID | Item | Status | Evidence | Notes |
+|----|------|--------|----------|-------|
+| R1 | … | Implemented | path:line | … |
+
+Or `N/A (no design/Jira beyond key)` / ask in Questions if non-trivial.
 
 ## Iteration 1
 
@@ -179,6 +213,22 @@ General PR-thread comment: set `file: null`, `startLine: null`, `endLine: null`,
 4. Nit  
 
 Omit a section if it has zero comments.
+
+After the buckets (still inside the iteration, or once at the end of Iteration 1):
+
+```markdown
+### Pre-existing (FYI)
+
+- `path:line` — short note (not introduced by this diff)
+
+### Dropped in skeptic pass
+
+- Short title — reason (false positive / already guarded / not introduced)
+```
+
+Every Blocking finding’s internal notes should include confidence (`verified` | `likely`)
+and skeptic result (`confirmed` | `question` | `false positive`) when
+[evidence-depth.md](evidence-depth.md) §G ran.
 
 ## Locked iterations (after publish-pr-review)
 

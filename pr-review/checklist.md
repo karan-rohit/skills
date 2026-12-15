@@ -31,6 +31,13 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
      drops, Stop-past-deadline, Helm/async description honesty, test authenticity.
      Intro: `High-signal probes: completed` or `N/A (no matching surfaces)`. Never skip the
      trigger check.
+13d. **Evidence + depth** completed ([evidence-depth.md](evidence-depth.md)) — change map,
+     scenario matrix, data provenance, verification ledger (only checks actually run),
+     design/Jira table, design/simplicity verdicts, skeptic on every Blocking finding,
+     hidden-text scan, release-scope gate. Intro: `Evidence/depth: completed`. Never skip.
+13e. **NDB product checks** ([ndb-product-checks.md](ndb-product-checks.md)) when airavata
+     triggers match; else N/A with evidence. Load repo `code-review` skill + hermes Go
+     service guide at base when present.
 14. No security vulnerabilities — run **review-security** when available, otherwise do the full in-place Security-equivalent pass ([bug-security-pass.md](bug-security-pass.md)).
 15. No redundant/unused variables, functions, fields, extractors, or workflows unless design/docs say they are intentional for a follow-up (one JIRA+TODO for a group — do not paste on every stub).
 15b. No register-but-never-resolve DI entries; shared clients/configs registered in the shared
@@ -114,6 +121,9 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 28e. Test authenticity: assert on the **registered** instance (not a second clone); do not
      only re-test framework manager behavior; exclusion reasons must match callee truth;
      DSL/compiler negative tests lock silent-miscompile cases ([high-signal-probes.md](high-signal-probes.md) §§I,P).
+28f. Changed-line coverage considered ([evidence-depth.md](evidence-depth.md) §D): uncovered
+     production lines from the diff have a missing-test case or a stated reason; ledger
+     records build/test/CI that actually ran.
 29. Changed functions aim for cyclomatic complexity **≤ 10** (flag higher).
 30. Tests themselves are correct (right helpers, assertions, no dead asserts); names/tables
     match repo testing guides; tests co-located with code.
@@ -182,3 +192,9 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
     ([implementation-pass.md](implementation-pass.md) §§F–G / §C); related open-PR cohort when
     triggered (item 27b). Mark N/A with evidence when not triggered.
 50. High-signal probes trigger check completed (item 13c) — working table filled or N/A.
+51. Evidence/depth sections present in the artifact (change map, scenario matrix or N/A,
+    verification ledger, skeptic dropped list) — item 13d.
+52. NDB product checks N/A or sections applied listed — item 13e.
+53. Findings are diff-introduced (pre-existing called out FYI); uncertain items are Questions;
+    every factual claim has `path:line` or command evidence (or labeled Unverified).
+54. Release-scope gate applied before any legacy-upgrade / old-data Blocking finding.
