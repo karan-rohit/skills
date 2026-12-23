@@ -11,9 +11,9 @@ GitHub PRs only. For a Gerrit change it says so and stops (offering offline note
 ## Local-branch mode
 
 Set `LOCAL_MODE=1` with `GIT_ROOT`, `BASE_REF`, `HEAD_REF` and `JIRA_KEY` to self-review a branch
-before a PR exists. It reads the diff with `git` (no `gh`), runs the same checklist and bug and
-security passes, writes the same artifact to the caller's `REVIEW_DIR`, and never publishes. The
-`era-airavata-coding-agent` runs it in a loop until no Blocking findings remain. Pass
+before a PR exists. It reads the diff with `git` (no `gh`), runs the same checklist, bug/security,
+and Aleksander passes, writes `$PR_REVIEWS_FOLDER_PATH/<JIRA>/pr-review.md`, and never publishes.
+The `era-airavata-coding-agent` runs it in a loop until no Blocking findings remain. Pass
 `PR_BODY_FILE` to also check a draft PR description.
 
 ## What it checks
@@ -24,6 +24,10 @@ security passes, writes the same artifact to the caller's `REVIEW_DIR`, and neve
   shared teardown misuse, incomplete-drain + late-exit with no replacement after
   Resume skip-if-present, **cancel-signal / mock–prod fidelity** when prod may return nil
   on cancel, hang + interleave-restart / late-exit-after-resume test gaps).
+- **Aleksander deep review** (also required, same role as Bugbot): runs
+  `pr-review-aleksander` in findings-only mode (`aleksander-pass.md`) for end-to-end
+  logic tracing, contracts, verification ledger, design/Jira, tests, and skeptic-verified
+  findings; folds Critical/High into Blocking.
 - **Implementation deep-dive** (also required): holistic pass for what Bugbot/checklist often
   miss — failure/partial inputs, collapsed error codes, Start/Stop/seal idempotency,
   validation holes, dead/unused registration, wrong-layer reuse, unbounded fan-out, tests
@@ -49,17 +53,17 @@ security passes, writes the same artifact to the caller's `REVIEW_DIR`, and neve
 
 ## Output
 
-A markdown file `<JIRA>-PR-Review.md` in a resolved `pr-reviews` folder, with one `## Iteration N` block per review round. Findings are bucketed **Blocking / Non-Blocking / Questions / Nit**. Each has a checkbox and a GitHub-ready comment in a human voice.
+A markdown file at `$PR_REVIEWS_FOLDER_PATH/<JIRA>/pr-review.md` (from `~/.bashrc`), with one `## Iteration N` block per review round. Findings are bucketed **Blocking / Non-Blocking / Questions / Nit**. Each has a checkbox and a GitHub-ready comment in a human voice.
 
 **Must** use `writing-skill` (plus `comment-voice.md`) when drafting those GitHub-ready comments.
 
 Edit the checkboxes (`- [ ]` to `- [x]`), then run `publish-pr-review`.
 
-Optional extras (Cursor canvas, Bugbot-style pass) are added on top, never instead of the markdown.
+Optional extras (Cursor canvas, Bugbot/Aleksander passes) are added on top, never instead of the markdown.
 
 ## Flow (Steps 0–8)
 
-variables → draft/WIP gate → local checkout → pick `REVIEW_DIR` → load repo guidance → load PR with `gh` → severity rules → iteration number → checklist → write artifact → overall note → tell you the path, counts, blocking titles, and next action.
+variables → draft/WIP gate → local checkout → resolve `$PR_REVIEWS_FOLDER_PATH/<JIRA>/pr-review.md` → load repo guidance → load PR with `gh` → severity rules → iteration number → checklist → write artifact → overall note → tell you the path, counts, blocking titles, and next action.
 
 ## Needs
 
@@ -70,7 +74,8 @@ variables → draft/WIP gate → local checkout → pick `REVIEW_DIR` → load r
 `checklist.md`, `implementation-pass.md`, `high-signal-probes.md`, `evidence-depth.md`,
 `ndb-product-checks.md`, `artifact-guide.md`, `comment-template.md`, `comment-voice.md`,
 `reviewer-patterns.md`, `examples.md`, `special-surfaces.md`, `generated-artifacts.md`,
-`re-review.md`, `anti-noise.md`, `checkout.md`, `bug-security-pass.md`, `canvas-guide.md`.
+`re-review.md`, `anti-noise.md`, `checkout.md`, `bug-security-pass.md`,
+`aleksander-pass.md`, `canvas-guide.md`. Companion skill: `../pr-review-aleksander/`.
 
 ## Rules to know
 
@@ -81,10 +86,12 @@ variables → draft/WIP gate → local checkout → pick `REVIEW_DIR` → load r
   hits in `implementation-pass.md`, and unrelated module-file drift in `anti-noise.md`
   (those default to Blocking; no merge-ready / clean self-review while open). Unsure it is
   a defect means Question.
-- Bugbot-clean is not enough: the implementation deep-dive is mandatory every review
-  (including decision challenge, mechanism-map rationale checks, and registry-test honesty).
-- After the implementation pass, run `high-signal-probes.md` for every matching trigger,
-  then `evidence-depth.md` (always), then `ndb-product-checks.md` when airavata triggers match.
+- Bugbot-clean is not enough: Aleksander (6.2f) and the implementation deep-dive are
+  mandatory every review (including decision challenge, mechanism-map rationale checks,
+  and registry-test honesty).
+- After Bugbot/Security/Aleksander and the implementation pass, run `high-signal-probes.md`
+  for every matching trigger, then `evidence-depth.md` (always), then
+  `ndb-product-checks.md` when airavata triggers match.
 - Every factual claim needs `path:line` or command evidence; skeptic every Blocking finding.
 - Do not trust a cited `file:line` alone — map the real mechanism before judging comments/PR claims.
 - Missing `*.pb.go` / codegen: classify generate-on-build vs commit-generated before Blocking.

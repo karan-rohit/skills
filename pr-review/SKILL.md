@@ -2,13 +2,13 @@
 name: pr-review
 description: >-
   Structured GitHub PR review that validates JIRA linkage, PR description accuracy,
-  bugs/security, implementation deep-dive, high-signal probes, then a mandatory
-  evidence/depth pass (change map, scenario matrix, data provenance, verification ledger,
-  design/Jira traceability, skeptic) plus trigger-gated NDB product checks on airavata.
-  Writes an iteration review artifact with Blocking/Non-Blocking/Nit/Question findings and
-  GitHub-pasteable comments. Use when the user asks to review a PR, /pr-review, or review
-  a pull request. GitHub PRs only (not Gerrit). Local-branch mode supported. Companion:
-  publish-pr-review.
+  bugs/security, Aleksander deep evidence pass (like Bugbot), implementation deep-dive,
+  high-signal probes, then a mandatory evidence/depth pass (change map, scenario matrix,
+  data provenance, verification ledger, design/Jira traceability, skeptic) plus
+  trigger-gated NDB product checks on airavata. Writes an iteration review artifact with
+  Blocking/Non-Blocking/Nit/Question findings and GitHub-pasteable comments. Use when the
+  user asks to review a PR, /pr-review, or review a pull request. GitHub PRs only (not
+  Gerrit). Local-branch mode supported. Companion: publish-pr-review.
 disable-model-invocation: true
 ---
 
@@ -21,8 +21,7 @@ Follow **Steps 0 → 8 in order**. Do not skip. Do not post comments to GitHub (
 **Must** read and apply `~/skills/writing-skill/SKILL.md` on every peer-facing draft (editing procedure) **before** preview or publish. Format/audience guides below still apply; this skill governs how the prose reads.
 GitHub comment fences still follow [comment-voice.md](comment-voice.md) for shape; `writing-skill` is mandatory for the prose itself.
 
-
-This skill is **harness-agnostic**. Prefer plain shell + `gh` + files. Do not require Cursor MCP, Cursor canvas, or any IDE-only tool. If a nicer optional tool exists (Cursor canvas, Bugbot subagent), use it **in addition** to the required markdown artifact — never instead of it.
+This skill is **harness-agnostic**. Prefer plain shell + `gh` + files. Do not require Cursor MCP, Cursor canvas, or any IDE-only tool. If a nicer optional tool exists (Cursor canvas, Bugbot subagent, Aleksander pass), use it **in addition** to the required markdown artifact — never instead of it.
 
 **Evidence contract (always):** every factual claim about code cites `path:line` (or
 `base:path:line`) or a command + result. Unchecked items → `Unverified` or omit. PR
@@ -43,8 +42,9 @@ REPO=                   # e.g. nutanix-era-airavata
 PULL_NUMBER=            # e.g. 29149
 GIT_ROOT=               # absolute path to local clone of REPO (ask if missing)
 JIRA_KEY=               # filled in Step 3 after reading the PR (or UNKNOWN)
-REVIEW_DIR=             # filled in Step 1
-REVIEW_MD=              # filled in Step 1: $REVIEW_DIR/${JIRA_KEY}-PR-Review.md
+PR_REVIEWS_FOLDER_PATH= # from ~/.bashrc (Step 1); root for all PR reviews
+REVIEW_DIR=             # filled after JIRA_KEY: $PR_REVIEWS_FOLDER_PATH/$JIRA_KEY
+REVIEW_MD=              # $REVIEW_DIR/pr-review.md
 ITERATION=              # filled in Step 5
 ```
 
@@ -85,14 +85,15 @@ GIT_ROOT=               # required
 BASE_REF=origin/master  # or lower stacked branch
 HEAD_REF=               # branch under review
 JIRA_KEY=               # required
-REVIEW_DIR=             # caller dir or Step 1
+PR_REVIEWS_FOLDER_PATH= # from ~/.bashrc (Step 1)
+REVIEW_DIR=             # $PR_REVIEWS_FOLDER_PATH/$JIRA_KEY (or caller override)
 PR_BODY_FILE=           # optional draft body
 ```
 
 | Step | Local mode |
 |------|------------|
 | 0/0b/0c | Skip PR URL, draft gate, checkout (switch `HEAD_REF` only if tree clean). |
-| 1 | `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md` (mkdir -p). |
+| 1 | `REVIEW_DIR=$PR_REVIEWS_FOLDER_PATH/$JIRA_KEY`; `REVIEW_MD=$REVIEW_DIR/pr-review.md` (mkdir -p). |
 | 3 | `git diff/stat/log $BASE_REF...$HEAD_REF` → `/tmp/pr.diff` etc. No GitHub comments. Cohort N/A unless caller supplies siblings. |
 | 6.1 | Empty `PR_BODY_FILE` → items 1–10 N/A; still require `JIRA_KEY` in commits. |
 | 7/7b/8 | Header `PR: local branch $HEAD_REF`; all `published: false`; no canvas; no overall note; next action = fix Blocking then re-run local mode (never publish). |
@@ -111,20 +112,38 @@ From `/tmp/pr.json` (fetch in Step 3 if you must reorder: at minimum run `gh api
 
 Follow [checkout.md](checkout.md) now (or right after Step 3 once PR metadata exists). Set `GIT_ROOT` or accept `Checkout: no-clone`. Print the checkout mode in the eventual Introduction.
 
-## Step 1 — Resolve REVIEW_DIR (where to save the review)
+## Step 1 — Resolve review folder (where to save the review)
 
-Pick the **first** that works (`mkdir -p`). Print `REVIEW_DIR=...`.
+Load the root path from bashrc, then create one folder per JIRA ticket.
 
-1. User override / `{{PR_REVIEW_CANVAS_DIR}}` / env.  
-2. **Cursor-only optional:** `~/.cursor/projects/<workspace>/canvases` (canvas later still
-   requires markdown in Step 7).  
-3. Sibling of `nutanix-era-airavata`: `$(dirname "$AIRAVATA")/pr-reviews` (prefer
-   `$(dirname "$GIT_ROOT")/nutanix-era-airavata` when present).  
-4. `$(dirname "$GIT_ROOT")/pr-reviews`.  
-5. `$(pwd)/pr-reviews`.
+```bash
+source ~/.bashrc >/dev/null 2>&1
+# PR_REVIEWS_FOLDER_PATH should now be set from ~/.bashrc unless already overridden.
+```
 
-After `JIRA_KEY` (Step 3): `REVIEW_MD=$REVIEW_DIR/${JIRA_KEY}-PR-Review.md`.  
-Unknown JIRA → `NOJIRA-${OWNER}-${REPO}-${PULL_NUMBER}-PR-Review.md`.
+Resolve **`PR_REVIEWS_FOLDER_PATH`** (the root). Pick the **first** that works. Print it.
+
+1. User override / env already set in this shell.  
+2. `PR_REVIEWS_FOLDER_PATH` from `~/.bashrc` (expected: `/home/rohit.karan/pr-reviews`).  
+3. Fallback only if unset: `$(dirname "$GIT_ROOT")/pr-reviews` or `$(pwd)/pr-reviews`.
+
+**Cursor-only optional:** if a Cursor `canvases/` dir is available, you may also mirror a
+canvas there later (Step 7). Markdown under `PR_REVIEWS_FOLDER_PATH` remains required.
+
+After `JIRA_KEY` (Step 3):
+
+```bash
+TICKET_DIR="${JIRA_KEY}"
+# Unknown JIRA → synthetic folder name
+[ "$JIRA_KEY" = "UNKNOWN" ] && TICKET_DIR="NOJIRA-${OWNER}-${REPO}-${PULL_NUMBER}"
+
+REVIEW_DIR="${PR_REVIEWS_FOLDER_PATH}/${TICKET_DIR}"
+REVIEW_MD="${REVIEW_DIR}/pr-review.md"
+mkdir -p "$REVIEW_DIR"
+```
+
+Final path shape: `$PR_REVIEWS_FOLDER_PATH/<JIRA-TICKET-ID>/pr-review.md`.  
+Print `PR_REVIEWS_FOLDER_PATH=...`, `REVIEW_DIR=...`, `REVIEW_MD=...`.
 
 ---
 
@@ -143,13 +162,14 @@ find . -maxdepth 4 \( -iname '*developer*guide*' -o -iname 'go-style*' -o -iname
 Rules:
 
 - Prefer **repo** style rules over this skill when they conflict (this skill owns artifact shape).
-- If Bugbot / Security skills exist on disk, read them and follow them in Step 6:
-  - `~/.cursor/skills-cursor/review-bugbot/SKILL.md`
-  - `~/.cursor/skills-cursor/review-security/SKILL.md`
+- If Bugbot / Security / Aleksander skills exist on disk, read them and follow them in Step 6:
+  - `~/skills/review-bugbot/SKILL.md` (or `~/.cursor/skills-cursor/review-bugbot/SKILL.md`)
+  - `~/skills/review-security/SKILL.md` (or `~/.cursor/skills-cursor/review-security/SKILL.md`)
+  - `~/skills/pr-review-aleksander/SKILL.md` (findings-only; see [aleksander-pass.md](aleksander-pass.md))
 - In `nutanix-era-airavata`, also load `.cursor/skills/code-review/` (rubric, language-dispatch,
   plus2-review-focus) and plan [ndb-product-checks.md](ndb-product-checks.md) for Step 6.2e.
-- Subagents are preferred when the harness offers `bugbot` / `security-review`.
-- If skills/subagents are **not** available, you **must still perform the same work yourself** in-place (Step 6.2). This is not optional and is not a skip — you are the Bugbot/Security reviewer. Follow [bug-security-pass.md](bug-security-pass.md). In the review intro write `Bugbot: in-place agent pass` / `Security: in-place agent pass` (never claim a subagent ran; never write "skipped").
+- Subagents are preferred when the harness offers `bugbot` / `security-review`; Aleksander prefers parallel `generalPurpose` specialists when available.
+- If skills/subagents are **not** available, you **must still perform the same work yourself** in-place (Steps 6.2 and 6.2f). This is not optional and is not a skip — you are the Bugbot/Security/Aleksander reviewer. Follow [bug-security-pass.md](bug-security-pass.md) and [aleksander-pass.md](aleksander-pass.md). In the review intro write `Bugbot: in-place agent pass` / `Security: in-place agent pass` / `Aleksander: in-place agent pass` (never claim a subagent ran; never write "skipped").
 
 ---
 
@@ -315,6 +335,15 @@ Intro lines to use:
 - You did the work: `Bugbot: in-place agent pass` / `Security: in-place agent pass`  
 - Never write `skipped` for these passes.
 
+### 6.2f Aleksander deep review (required — never skip)
+
+Same role as Bugbot: **find issues**, fold into the artifact. Follow
+[aleksander-pass.md](aleksander-pass.md) (prefer `~/skills/pr-review-aleksander/SKILL.md`
+findings-only). Deduplicate vs Bugbot/Security/implementation/high-signal. Map Critical/High
+→ Blocking, Suggestion → Non-Blocking, Nit → Nit, uncertain → Question. Intro:
+`Aleksander: skill pass` or `Aleksander: in-place agent pass` (never `skipped`). Do not
+replace this skill's markdown artifact with the standalone Aleksander chat report.
+
 ### 6.2b Implementation deep-dive (required — never skip)
 
 Bugbot-clean is **not** enough. Run [implementation-pass.md](implementation-pass.md) on every
@@ -384,7 +413,7 @@ failures against stale gitignored stubs are reviewer setup, not PR defects.
 
 Complete remaining items in [checklist.md](checklist.md) (including 13b–13e / 15b / 16b /
 17b / 18b / 18c / 26e / 26f / 27b / 28c–28f / 33b / 49–52).
-Confirm Steps 6.2b–6.2e actually ran (or N/A with evidence) — do not mark Pass by default.
+Confirm Steps 6.2f and 6.2b–6.2e actually ran (or N/A with evidence) — do not mark Pass by default.
 
 Language naming: Go → Google Go; Java → google-java-format / repo Java; else repo.
 Cyclomatic complexity target for changed functions: **≤ 10**.
@@ -415,7 +444,7 @@ Rules:
 
 **Only if** you resolved a Cursor `canvases/` directory in Step 1.2 **and** the Cursor canvas skill/SDK is available:
 
-- Also write `$REVIEW_DIR/${JIRA_KEY}-PR-Review.canvas.tsx` (or the Cursor canvases path) mirroring the same findings.  
+- Also write `$REVIEW_DIR/pr-review.canvas.tsx` (or the Cursor canvases path) mirroring the same findings.  
 - Read Cursor canvas docs first if present.  
 - If anything about canvas is unclear or fails → **ignore canvas**; markdown alone is success.
 
@@ -462,10 +491,10 @@ headings. Questions omit Suggestion. Shapes: [comment-template.md](comment-templ
 1. Execute Steps 0→8 in order. After each step, confirm its outputs exist before the next.  
 2. Required tools: shell, `gh`, file read/write. Everything else is optional.  
 3. Never invent JIRA/API results.  
-4. Never claim a Bugbot/Security **subagent** ran if you did the in-place pass — label it `in-place agent pass`. Never skip Bugbot, Security, 6.2b–6.2d; run 6.2e when airavata triggers match.  
+4. Never claim a Bugbot/Security/Aleksander **subagent** (or skill pass) ran if you did the in-place pass — label it `in-place agent pass`. Never skip Bugbot, Security, 6.2f Aleksander, 6.2b–6.2d; run 6.2e when airavata triggers match.  
 5. Prefer fewer high-confidence findings — but do **not** drop clear §A, lifecycle, high-signal H/I/J/K/Q, or skeptic-confirmed Blocking hits.  
 6. If line vs general comment is unclear → set `anchor: ask` in metadata and ask before publish.  
-7. If `REVIEW_DIR` resolution fails, create `pr-reviews` beside airavata / `GIT_ROOT` / `pwd` (Step 1).  
+7. If `PR_REVIEWS_FOLDER_PATH` is unset after sourcing `~/.bashrc`, fall back per Step 1 and create the root + `$JIRA_KEY/` with `mkdir -p`.  
 8. Markdown artifact is mandatory. Cursor canvas is optional. Default **read-only** on the reviewed repo.
 9. GitHub only — no Gerrit publish. Local-branch mode never publishes.
 10. Anti-noise + module-file drift before finalizing. Lifecycle cancel/mock–prod fidelity → **Blocking**.
@@ -474,7 +503,7 @@ headings. Questions omit Suggestion. Shapes: [comment-template.md](comment-templ
 13. Description claims vs diff (metrics, logs, Helm, tests). Evidence contract always ([evidence-depth.md](evidence-depth.md)).
 14. Concrete asks + repo style cites; convention claims need `rg` counts.
 15. Missing stubs → [generated-artifacts.md](generated-artifacts.md) first.
-16. Mandatory: implementation + high-signal + evidence/depth; NDB product when triggered.
+16. Mandatory: Aleksander (6.2f) + implementation + high-signal + evidence/depth; NDB product when triggered.
 17. Related open-PR cohort + probe **K** when cross-cutting drain/gate.
 18. Mechanism map before trusting comments/PR claims; skeptic every Blocking finding.
 19. Style wrap on **added** lines; one Nit for all offenders.
@@ -483,7 +512,8 @@ headings. Questions omit Suggestion. Shapes: [comment-template.md](comment-templ
 ## Additional resources
 
 - [checklist.md](checklist.md), [implementation-pass.md](implementation-pass.md), [high-signal-probes.md](high-signal-probes.md)
-- [evidence-depth.md](evidence-depth.md), [ndb-product-checks.md](ndb-product-checks.md), [bug-security-pass.md](bug-security-pass.md)
+- [evidence-depth.md](evidence-depth.md), [ndb-product-checks.md](ndb-product-checks.md), [bug-security-pass.md](bug-security-pass.md), [aleksander-pass.md](aleksander-pass.md)
 - [artifact-guide.md](artifact-guide.md), [comment-template.md](comment-template.md), [comment-voice.md](comment-voice.md)
 - [reviewer-patterns.md](reviewer-patterns.md), [examples.md](examples.md), [special-surfaces.md](special-surfaces.md)
 - [generated-artifacts.md](generated-artifacts.md), [re-review.md](re-review.md), [anti-noise.md](anti-noise.md), [checkout.md](checkout.md)
+- Companion skill: `~/skills/pr-review-aleksander/SKILL.md`

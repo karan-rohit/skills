@@ -20,6 +20,11 @@ Agent must evaluate every item. Mark each as Pass / Fail / N/A with evidence.
 ## Code
 
 13. No bugs — run **review-bugbot** when available, otherwise do the full in-place Bugbot-equivalent pass ([bug-security-pass.md](bug-security-pass.md)).
+13a. **Aleksander deep review** completed ([aleksander-pass.md](aleksander-pass.md); prefer
+    `~/skills/pr-review-aleksander/SKILL.md` findings-only) — logic/scenario matrix, contracts,
+    verification ledger, design/Jira, tests, skeptic, NDB Appendix G when triggered. Fold
+    Critical/High → Blocking. Intro: `Aleksander: skill pass` or `Aleksander: in-place agent pass`.
+    Never skip.
 13b. **Implementation deep-dive** completed ([implementation-pass.md](implementation-pass.md)) —
     failure/partial inputs, collapsed error codes, seal/Start-Stop idempotency, validation
     holes, count under-counts, dead registration, wrong-layer reuse, unbounded fan-out,

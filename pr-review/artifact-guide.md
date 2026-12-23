@@ -5,10 +5,17 @@ Every harness must produce this markdown file. Cursor `.canvas.tsx` is optional 
 ## File location
 
 ```text
-$REVIEW_DIR/${JIRA_KEY}-PR-Review.md
+$PR_REVIEWS_FOLDER_PATH/<JIRA-TICKET-ID>/pr-review.md
 ```
 
-`REVIEW_DIR` is resolved in pr-review Step 1 (override → Cursor canvases → sibling `pr-reviews` beside `nutanix-era-airavata` → sibling beside repo → `./pr-reviews`).
+Equivalent variables after Step 1 / Step 3:
+
+```text
+REVIEW_DIR=$PR_REVIEWS_FOLDER_PATH/$JIRA_KEY
+REVIEW_MD=$REVIEW_DIR/pr-review.md
+```
+
+`PR_REVIEWS_FOLDER_PATH` comes from `~/.bashrc` (override → bashrc export → fallback beside repo / `./pr-reviews`). Each JIRA ticket gets its own subfolder; unknown JIRA uses `NOJIRA-OWNER-REPO-PULL`.
 
 ## Full file skeleton
 
@@ -23,7 +30,7 @@ jira: JIRA_KEY
 jira_url: https://...
 pr_url: https://github.com/OWNER/REPO/pull/PULL_NUMBER
 git_root: /absolute/path/to/repo
-review_dir: /absolute/path/to/pr-reviews
+review_dir: /absolute/path/to/pr-reviews/JIRA_KEY
 -->
 
 # JIRA_KEY PR Review
@@ -41,6 +48,7 @@ Two to five sentences: what this PR aims to fix or add.
 Also record tooling lines, for example:
 
 - `Bugbot: in-place agent pass` / `Security: in-place agent pass`
+- `Aleksander: skill pass` / `Aleksander: in-place agent pass`
 - `Implementation: in-place agent pass`
 - `High-signal probes: completed` or `High-signal probes: N/A (no matching surfaces)`
 - `Evidence/depth: completed`
@@ -263,4 +271,4 @@ After `## Iteration N`, before findings, include the delta table from [re-review
 
 ## Keep reviews out of git (recommended)
 
-Prefer `REVIEW_DIR` **outside** the repo worktree (sibling `pr-reviews/`). If it must live inside a repo, add `pr-reviews/` to `.gitignore` or warn the user not to commit review markdown.
+Prefer `PR_REVIEWS_FOLDER_PATH` **outside** the repo worktree (e.g. `~/pr-reviews`). If a fallback lands inside a repo, add that folder to `.gitignore` or warn the user not to commit review markdown.

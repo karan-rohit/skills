@@ -12,6 +12,7 @@ reaches its test phase. Explicit invocation only.
 ## What it does
 
 1. Prepares a `<branch>_test` worktree so test-only runner code never touches the PR branch.
+   Commits on `_test` use `rohit.karan@nutanix.com` (see [`github-auth.md`](../github-auth.md)).
 2. Runs read-only preflight checks (kubeconfig, cluster reachability, `ndbcli` active cluster,
    docker, tokens, ssh-agent).
 3. Shows an approval preview. Nothing is deployed before you approve.
@@ -32,8 +33,8 @@ reaches its test phase. Explicit invocation only.
 ## Needs
 
 `~/.bashrc` helpers (`kuse`, `build_deploy_*`), `kubectl`, `ndbcli`, `docker`, `grpcurl`, and
-`GITHUB_TOKEN`, `NUTANIX_USER`, `NUTANIX_PASSWORD`, `NUTANIX_PRISM_CENTRAL_ENDPOINT` in the
-environment.
+`GITHUB_TOKEN` (PAT; also export `GH_TOKEN`), `NUTANIX_USER`, `NUTANIX_PASSWORD`,
+`NUTANIX_PRISM_CENTRAL_ENDPOINT` in the environment.
 
 ## Limits
 

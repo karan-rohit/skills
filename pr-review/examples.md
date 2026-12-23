@@ -326,7 +326,7 @@ README if it stays out of this change.
 
 ## Artifact
 
-Always write `$REVIEW_DIR/${JIRA_KEY}-PR-Review.md` per artifact-guide.md. Cursor canvas is optional.
+Always write `$PR_REVIEWS_FOLDER_PATH/$JIRA_KEY/pr-review.md` per artifact-guide.md. Cursor canvas is optional.
 
 ## Do not publish (false codegen Blocking)
 

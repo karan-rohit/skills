@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 # Publish PR Review
 
-Companion to **pr-review**. Posts selected comments from the latest **unlocked** iteration of `*-PR-Review.md` to **GitHub**.
+Companion to **pr-review**. Posts selected comments from the latest **unlocked** iteration of `pr-review.md` (under `$PR_REVIEWS_FOLDER_PATH/<JIRA>/`) to **GitHub**.
 
 **Scope: GitHub pull requests only. Do not use this skill for Gerrit `refs/for` reviews.**
 
@@ -29,7 +29,7 @@ PULL_NUMBER=
 SKILL_DIR=   # directory containing this SKILL.md (…/publish-pr-review)
 ```
 
-Find `REVIEW_MD` if missing: user tag → `pr-reviews/` heuristics from pr-review → ask once.  
+Find `REVIEW_MD` if missing: user tag → `$PR_REVIEWS_FOLDER_PATH/<JIRA>/pr-review.md` (source `~/.bashrc`) → legacy `*-PR-Review.md` under older `pr-reviews/` layouts → ask once.  
 Read `<!-- PR_META -->` for OWNER/REPO/PULL_NUMBER.
 
 ```bash
@@ -145,7 +145,7 @@ jq -n \
 
 On GitHub, never mention:
 
-- `REVIEW_MD` or any `*-PR-Review.md` path  
+- `REVIEW_MD` or any local `pr-review.md` / `*-PR-Review.md` path  
 - canvas / `.canvas.tsx` paths  
 - local skill or scratch directories  
 

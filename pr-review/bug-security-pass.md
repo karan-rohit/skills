@@ -2,12 +2,13 @@
 
 Both passes are **mandatory** on every PR review. Prefer Cursor Bugbot / Security Review subagents when the harness provides them. If not, **the agent performs the same review itself** — do not skip, do not stub, do not only write "skipped".
 
-After this file, also run the **implementation deep-dive** in
-[implementation-pass.md](implementation-pass.md) and the IF→THEN drills in
-[high-signal-probes.md](high-signal-probes.md) — they cover failure contracts, silent
-fail-open, DSL miscompile, asymmetric gates, background-writer inventory, dead code, reuse,
-and stricter tests that this Bugbot/Security pass often does not. Do not double-count the
-same lifecycle finding in both places.
+After this file, also run the **Aleksander** pass in
+[aleksander-pass.md](aleksander-pass.md) (like Bugbot: find issues), then the
+**implementation deep-dive** in [implementation-pass.md](implementation-pass.md) and the
+IF→THEN drills in [high-signal-probes.md](high-signal-probes.md) — they cover failure
+contracts, silent fail-open, DSL miscompile, asymmetric gates, background-writer inventory,
+dead code, reuse, and stricter tests that this Bugbot/Security pass often does not. Do not
+double-count the same lifecycle finding across these passes.
 
 ## Decision tree
 

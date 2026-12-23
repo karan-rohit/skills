@@ -32,4 +32,5 @@ GitHub only. It will not publish to Gerrit.
 
 ## Needs
 
-- `gh` signed in, `jq`, and the `*-PR-Review.md` artifact from `pr-review`.
+- `gh` signed in, `jq`, and the `$PR_REVIEWS_FOLDER_PATH/<JIRA>/pr-review.md` artifact from
+  `pr-review` (falls back to legacy `*-PR-Review.md` under older `pr-reviews/` layouts).

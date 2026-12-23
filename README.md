@@ -91,7 +91,7 @@ Edit and add skills only under `~/skills`. All symlinked harness paths pick up t
 | `disable-model-invocation: true` | **Not** auto-loaded. Invoke by name (`use the X skill`, `/x`). |
 | (flag absent) | May **auto-load** when the user message matches the skill `description` triggers. |
 
-Prefer explicit invocation for high-impact skills (`split-to-prs`, `autopilot`, `publish-pr-review`).
+Prefer explicit invocation for high-impact skills (`pr-review`, `publish-pr-review`, `resolve-comments`, `split-to-prs`, `autopilot`).
 
 ## Catalog
 
@@ -109,8 +109,10 @@ Prefer explicit invocation for high-impact skills (`split-to-prs`, `autopilot`, 
 | [`writing-skill`](./writing-skill/) | May auto-load from description triggers | Editorial style for peer-facing prose (design docs, JIRA, PR bodies/comments, GitHub replies). Required by skills that send or publish human-readable text. |
 | [`diagram-design`](./diagram-design/) | May auto-load from description triggers | Creates branded architecture/flowchart/sequence/… diagrams as self-contained HTML/SVG (54 types), with draw.io/Mermaid/Excalidraw/PlantUML import, brand onboarding, and geometry/self-check scripts. Upstream cathrynlavery/diagram-design. |
 | [`glean-search`](./glean-search/) | May auto-load from description triggers | Query internal company documents through a local glean-chat command wrapper for Glean Enterprise Search. Use when the user asks for informat… |
-| [`pr-review`](./pr-review/) | Manual only | Structured GitHub PR review that validates JIRA linkage, PR description accuracy, code quality, tests, docs, and stacked-PR context, then wr… Also a local-branch mode for self-review before a PR exists. |
+| [`pr-review`](./pr-review/) | Manual only | Structured GitHub PR review: JIRA/description checks, bugs/security, Aleksander deep pass (like Bugbot), implementation deep-dive, high-signal probes, evidence/depth (change map, scenario matrix, verification ledger, skeptic), trigger-gated NDB product checks; writes a Blocking/Non-Blocking/Nit/Question artifact. Local-branch self-review mode. Companion: `publish-pr-review`. |
+| [`pr-review-aleksander`](./pr-review-aleksander/) | Manual only | Deep evidence-backed PR/diff review (standalone chat report) or findings-only pass used by `pr-review` Step 6.2f. Logic tracing, verification ledger, skeptic, NDB Appendix G, pasteable GitHub comments. |
 | [`publish-pr-review`](./publish-pr-review/) | Manual only | Publishes checked PR review comments from a pr-review markdown artifact onto a GitHub pull request using the gh CLI / GitHub REST API only. … |
+| [`resolve-comments`](./resolve-comments/) | Manual only | Triages GitHub PR review comments into `~/pr-reviews/<TICKET>/`, drafts plans with analyze/lock loops, then on reply applies code, verifies, tests, commits, pushes, and posts intended replies. |
 | [`review`](./review/) | Manual only | Choose Bugbot or Security Review for local code changes. Use when the user says /review, review my changes, or asks which review to run. Doe… |
 | [`review-bugbot`](./review-bugbot/) | May auto-load from description triggers | Review local code changes for bugs using the Bugbot subagent when available, otherwise an in-place structured bug review. Use when the user … |
 | [`review-security`](./review-security/) | May auto-load from description triggers | Review local code changes for security issues using the Security Review subagent when available, otherwise an in-place structured security r… |

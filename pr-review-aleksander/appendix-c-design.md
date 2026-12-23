@@ -1,0 +1,21 @@
+# Appendix C: Design, architecture, and simplicity
+
+- **Architecture fit:** the code sits in the right layer (handler, then service, then repository; no business logic in transport or persistence); dependencies point inward; packages are cohesive and service boundaries are respected; shared logic lives in a shared library, not a local copy; long-lived services hold no per-request state.
+- **SOLID**, only where it applies. SRP: flag functions that mix orchestration, parsing, I/O, and error mapping. OCP: flag when adding an expected-to-grow variant means editing several switches instead of registering a strategy. LSP: implementations and test doubles must honor the interface contract (error semantics, nil returns, side effects). ISP: flag fat interfaces that force unused methods and mocks. DIP: business logic depends on injected interfaces, not concrete clients or globals.
+- **DRY vs. premature abstraction:** flag duplicated knowledge, meaning the same rule or constant in places that must change together. Don't push one abstraction onto two look-alike pieces that evolve independently (rule of three). Some duplication in tests is fine when it improves readability.
+- **KISS and YAGNI:** watch for options nobody sets, interfaces with one implementation and no need for a test seam, layers that only forward calls, and frameworks built for a single case.
+- **Beck's rules of simple design**, in priority order: passes the tests, reveals intention, no duplication, fewest elements. Base the simplicity verdict on these.
+- **Complexity budget:** count new types, interfaces, files, exported functions, and config options against what the change needs. Function length (over about 50 lines), nesting, and cyclomatic complexity (over about 10) are smell triggers, not automatic findings.
+- **Patterns:** name the patterns present (strategy, factory, builder, adapter, decorator, template method, chain of responsibility, state machine, repository, observer, retry with backoff, saga or compensation) and judge whether each serves a real variation point or a plain function would do.
+- **Smells:** long parameter lists, boolean flag parameters, feature envy, data clumps, primitive obsession (stringly-typed IDs or statuses), temporal coupling, hidden side effects, magic values, dead or commented-out code, misleading names, comments that restate the code.
+
+## Language pitfalls
+
+(prefer the repo's language rules when they exist):
+
+- **Go:** errors wrapped with `%w`, checked with `errors.Is`/`errors.As`, never both logged and returned; `context.Context` first and propagated, no `context.Background()` on request paths, cancel functions called; goroutines with bounded lifetimes (`errgroup`, `ctx.Done()`), `WaitGroup.Add` before `go`; no writes to nil maps, no typed-nil interface returns; no `defer` or `time.After` in loops; loop-variable capture when `go.mod` targets below 1.22; proto getters for nil safety and messages never copied by value; consistent receivers; JSON `omitempty` not hiding meaningful zero values.
+- **Python:** names exist (Appendix B); no mutable default arguments; no broad or bare `except`; `raise ... from e`; context managers for resources; timezone-aware datetimes; lazy logging arguments and no secrets in logs; `subprocess` without `shell=True`; type hints on new public functions.
+- **Java:** try-with-resources; consistent `equals`/`hashCode`; immutability and defensive copies; `Optional` only as a return type; exceptions with context; fair locks or concurrent collections instead of `synchronized` (repo rule); `@Transactional` self-invocation; streams without side effects.
+- **TypeScript/JavaScript:** no floating promises; strict null handling instead of `any`; effect cleanup; stable list keys; no unsanitized HTML; request and response types matching the backend contract; loading and error states.
+- **SQL and migrations:** re-runnable; backward compatible (expand, migrate, contract); indexes for new query patterns; locking on large tables; fresh-install schema matches the upgrade path; a rollback story.
+- **Protobuf and APIs:** never reuse or renumber fields, reserve removed ones; additive changes only; enum zero value `UNSPECIFIED`; API spec updated; versioning respected.
